@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="ureachcomputerldu — landing page with a live Lahad Datu clock and weather.">
+<meta name="description" content="ureachcomputerldu — clock, weather, calculator, timer, speed test, air quality, holidays, IP lookup and exchange rates.">
 <title>ureachcomputerldu</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -39,19 +39,27 @@
   body {
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     color: #e6edf3;
-    padding: 1.5rem;
+    padding: 2.5rem 1.25rem 3rem;
   }
 
-  /* ---------- Card ---------- */
+  .wrap {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  /* ---------- Hero card ---------- */
   .card {
     position: relative;
-    z-index: 1;
     width: 100%;
-    max-width: 420px;
+    max-width: 430px;
     background: rgba(10, 16, 26, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 20px;
@@ -259,6 +267,358 @@
     font-size: 0.72rem;
     color: #5b6b7d;
   }
+
+  /* ---------- Widget grid ---------- */
+  .widgets {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+
+  .widget {
+    background: rgba(10, 16, 26, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 1.1rem 1.2rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .w-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .w-head .w-emoji { font-size: 1.05rem; line-height: 1; }
+  .w-head .w-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #aeb9c6;
+  }
+
+  .w-body { flex: 1; font-size: 0.9rem; }
+  .w-body .muted { color: #8b98a9; }
+  .w-body .err { color: #f0a3a3; }
+
+  .w-status { color: #8b98a9; font-size: 0.85rem; padding: 0.4rem 0; }
+
+  .w-retry {
+    margin-top: 0.6rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    font-family: inherit;
+    color: #c9d4e0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .w-retry:hover {
+    background: rgba(88, 166, 255, 0.12);
+    border-color: rgba(88, 166, 255, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .w-retry:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  /* ---------- Calculator ---------- */
+  .calc-display {
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.6rem;
+    text-align: right;
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .calc-expr {
+    font-size: 0.85rem;
+    color: #8b98a9;
+    min-height: 1.2em;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .calc-expr::-webkit-scrollbar { display: none; }
+
+  .calc-out {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+    line-height: 1.2;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+  }
+
+  .calc-btn {
+    padding: 0.62rem 0;
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: #e6edf3;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+    user-select: none;
+  }
+
+  .calc-btn:hover { background: rgba(88, 166, 255, 0.14); border-color: rgba(88, 166, 255, 0.4); }
+  .calc-btn:active { transform: scale(0.94); }
+  .calc-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
+
+  .calc-btn.op { color: #79c0ff; background: rgba(88, 166, 255, 0.1); }
+  .calc-btn.util { color: #8b98a9; font-size: 0.9rem; }
+  .calc-btn.eq {
+    color: #fff;
+    background: linear-gradient(135deg, #1f6feb, #388bfd);
+    border-color: transparent;
+    font-weight: 700;
+  }
+  .calc-btn.eq:hover { filter: brightness(1.15); }
+
+  /* ---------- Timer / stopwatch / pomodoro ---------- */
+  .t-tabs {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .t-tab {
+    flex: 1;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #8b98a9;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .t-tab:hover { color: #c9d4e0; }
+  .t-tab.active {
+    color: #fff;
+    background: rgba(88, 166, 255, 0.18);
+    border-color: rgba(88, 166, 255, 0.5);
+  }
+  .t-tab:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
+
+  .t-display {
+    font-size: 2.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    letter-spacing: 1px;
+    padding: 0.5rem 0 0.3rem;
+    line-height: 1.1;
+  }
+
+  .t-sub {
+    text-align: center;
+    font-size: 0.78rem;
+    color: #8b98a9;
+    min-height: 1.2em;
+    margin-bottom: 0.6rem;
+  }
+
+  .t-presets {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  .t-preset {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-family: inherit;
+    color: #c9d4e0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .t-preset:hover { background: rgba(88, 166, 255, 0.14); border-color: rgba(88, 166, 255, 0.45); }
+  .t-preset:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
+
+  .t-controls {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .t-btn {
+    padding: 0.55rem 1.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #1f6feb, #388bfd);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .t-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(56, 139, 253, 0.35); filter: brightness(1.08); }
+  .t-btn:active { transform: scale(0.96); }
+  .t-btn.ghost {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #c9d4e0;
+  }
+  .t-btn.ghost:hover { background: rgba(255, 255, 255, 0.12); box-shadow: none; }
+  .t-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  .t-lap {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #8b98a9;
+    margin-top: 0.55rem;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.2em;
+  }
+
+  /* ---------- Speed test ---------- */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .speed-cell {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+    padding: 0.55rem 0.3rem;
+  }
+
+  .speed-cell .v {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+
+  .speed-cell .k { font-size: 0.68rem; color: #8b98a9; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .speed-btn {
+    margin-top: 0.7rem;
+    width: 100%;
+    padding: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #1f6feb, #388bfd);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .speed-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .speed-btn:active { transform: scale(0.97); }
+  .speed-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .speed-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  /* ---------- AQI ---------- */
+  .aqi-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .aqi-num { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .aqi-label { font-size: 0.85rem; font-weight: 600; }
+
+  .aqi-meta { font-size: 0.8rem; color: #8b98a9; line-height: 1.5; }
+  .aqi-bar {
+    margin-top: 0.6rem;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .aqi-bar > div { height: 100%; border-radius: 3px; transition: width 0.6s ease, background 0.6s ease; }
+
+  /* ---------- Holidays ---------- */
+  .hol-list { list-style: none; }
+  .hol-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.88rem;
+  }
+  .hol-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .hol-list .h-name { color: #e6edf3; }
+  .hol-list .h-when { color: #8b98a9; font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hol-list li.next .h-name { font-weight: 700; color: #79c0ff; }
+
+  /* ---------- IP ---------- */
+  .ip-main { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .ip-geo { font-size: 0.85rem; color: #aeb9c6; margin-top: 0.3rem; }
+
+  /* ---------- Forex ---------- */
+  .fx-list { list-style: none; }
+  .fx-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.9rem;
+  }
+  .fx-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .fx-list .f-code { font-weight: 600; color: #79c0ff; }
+  .fx-list .f-val { font-variant-numeric: tabular-nums; color: #e6edf3; }
+  .fx-base { font-size: 0.75rem; color: #8b98a9; margin-bottom: 0.4rem; }
+
+  @media (min-width: 720px) {
+    .widget.calc, .widget.timer { grid-column: span 2; }
+    .widget.calc .calc-grid { max-width: 420px; margin: 0 auto; width: 100%; }
+    .widget.timer .t-display { font-size: 2.8rem; }
+  }
+
+  @media (max-width: 380px) {
+    .clock { font-size: 2.4rem; }
+    .widget { padding: 1rem; }
+  }
 </style>
 </head>
 <body>
@@ -266,42 +626,150 @@
 <div id="bg"></div>
 <canvas id="fx"></canvas>
 
-<div class="card">
-  <div class="avatar"><img src="avatar.png" alt="ureachcomputerldu"></div>
-  <h1><a class="name-link" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener" title="github.com/ureachcomputerldu">@ureachcomputerldu</a></h1>
-  <div class="sub">Lahad Datu, Sabah &middot; GMT+8</div>
+<div class="wrap">
 
-  <div class="clock"><span id="time">--:--:--</span> <small id="ampm"></small></div>
-  <div class="date" id="date"></div>
+  <!-- ================= Hero card ================= -->
+  <div class="card">
+    <div class="avatar"><img src="avatar.png" alt="ureachcomputerldu"></div>
+    <h1><a class="name-link" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener" title="github.com/ureachcomputerldu">@ureachcomputerldu</a></h1>
+    <div class="sub">Lahad Datu, Sabah &middot; GMT+8</div>
 
-  <div class="weather" id="weather">
-    <span class="icon">&#9728;&#65039;</span>
-    <span>
-      <span class="temp" id="w-temp">--&deg;C</span><br>
-      <span class="meta" id="w-meta">Lahad Datu &middot; loading&hellip;</span>
-    </span>
+    <div class="clock"><span id="time">--:--:--</span> <small id="ampm"></small></div>
+    <div class="date" id="date"></div>
+
+    <div class="weather" id="weather">
+      <span class="icon">&#9728;&#65039;</span>
+      <span>
+        <span class="temp" id="w-temp">--&deg;C</span><br>
+        <span class="meta" id="w-meta">Lahad Datu &middot; loading&hellip;</span>
+      </span>
+    </div>
+
+    <div class="links">
+      <a class="link-btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
+        <span class="emoji">💬</span> WhatsApp
+      </a>
+      <a class="link-btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" rel="noopener">
+        <span class="emoji">✉️</span> Gmail
+      </a>
+      <form class="gsearch" action="https://www.google.com/search" method="get" target="_blank">
+        <input type="search" name="q" placeholder="Search Google…" aria-label="Search Google" autocomplete="off" enterkeyhint="search" required>
+        <button type="submit" aria-label="Search">🔍</button>
+      </form>
+    </div>
+
+    <div class="foot">Live clock &middot; Weather &amp; widgets via free public APIs</div>
   </div>
 
-  <div class="links">
-    <a class="link-btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
-      <span class="emoji">💬</span> WhatsApp
-    </a>
-    <a class="link-btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" rel="noopener">
-      <span class="emoji">✉️</span> Gmail
-    </a>
-    <form class="gsearch" action="https://www.google.com/search" method="get" target="_blank">
-      <input type="search" name="q" placeholder="Search Google…" aria-label="Search Google" autocomplete="off" enterkeyhint="search" required>
-      <button type="submit" aria-label="Search">🔍</button>
-    </form>
-  </div>
+  <!-- ================= Widget grid ================= -->
+  <div class="widgets">
 
-  <div class="foot">Live clock &middot; Live weather via Open-Meteo</div>
+    <!-- Calculator -->
+    <div class="widget calc">
+      <div class="w-head"><span class="w-emoji">🧮</span><span class="w-title">Calculator</span></div>
+      <div class="w-body">
+        <div class="calc-display">
+          <div class="calc-expr" id="calc-expr"></div>
+          <div class="calc-out" id="calc-out">0</div>
+        </div>
+        <div class="calc-grid" id="calc-grid"></div>
+      </div>
+    </div>
+
+    <!-- Timer / Stopwatch / Pomodoro -->
+    <div class="widget timer">
+      <div class="w-head"><span class="w-emoji">⏱️</span><span class="w-title">Timer</span></div>
+      <div class="w-body">
+        <div class="t-tabs">
+          <button class="t-tab active" data-mode="timer">Timer</button>
+          <button class="t-tab" data-mode="sw">Stopwatch</button>
+          <button class="t-tab" data-mode="pomo">Pomodoro</button>
+        </div>
+        <div class="t-display" id="t-display">00:00</div>
+        <div class="t-sub" id="t-sub">Countdown timer</div>
+        <div class="t-presets" id="t-presets">
+          <button class="t-preset" data-sec="60">1m</button>
+          <button class="t-preset" data-sec="300">5m</button>
+          <button class="t-preset" data-sec="600">10m</button>
+          <button class="t-preset" data-sec="1500">25m</button>
+        </div>
+        <div class="t-controls">
+          <button class="t-btn" id="t-toggle">▶ Start</button>
+          <button class="t-btn ghost" id="t-reset">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speed test -->
+    <div class="widget" data-load="speed">
+      <div class="w-head"><span class="w-emoji">🚀</span><span class="w-title">Speed Test</span></div>
+      <div class="w-body" id="speed-body">
+        <div class="w-status">Tap below to measure your connection.</div>
+        <button class="speed-btn" id="speed-btn">Start test</button>
+      </div>
+    </div>
+
+    <!-- Air quality -->
+    <div class="widget" data-load="aqi">
+      <div class="w-head"><span class="w-emoji">😷</span><span class="w-title">Air Quality · Lahad Datu</span></div>
+      <div class="w-body" id="aqi-body"><div class="w-status">Loading…</div></div>
+    </div>
+
+    <!-- Malaysia holidays -->
+    <div class="widget" data-load="hol">
+      <div class="w-head"><span class="w-emoji">🎉</span><span class="w-title">Malaysia Holidays</span></div>
+      <div class="w-body" id="hol-body"><div class="w-status">Loading…</div></div>
+    </div>
+
+    <!-- IP & location -->
+    <div class="widget" data-load="ip">
+      <div class="w-head"><span class="w-emoji">📍</span><span class="w-title">Your Location</span></div>
+      <div class="w-body" id="ip-body"><div class="w-status">Loading…</div></div>
+    </div>
+
+    <!-- Exchange rate -->
+    <div class="widget" data-load="fx">
+      <div class="w-head"><span class="w-emoji">💱</span><span class="w-title">Exchange Rate</span></div>
+      <div class="w-body" id="fx-body"><div class="w-status">Loading…</div></div>
+    </div>
+
+  </div>
 </div>
 
 <script>
+/* ================= Shared helpers ================= */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// fetchJSON with timeout + abort; throws on HTTP error or timeout
+async function fetchJSON(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Widget error renderer + retry wiring
+const loaders = {};
+function widgetError(bodyId, err, loaderKey) {
+  const body = $(bodyId);
+  body.innerHTML =
+    `<div class="w-status err">Unavailable${err && err.message ? " — " + esc(err.message) : ""}</div>` +
+    `<button class="w-retry" data-retry="${loaderKey}">↻ Retry</button>`;
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".w-retry");
+  if (btn && loaders[btn.dataset.retry]) loaders[btn.dataset.retry]();
+});
+
 /* ================= Particle engine (aurora glitter snowfall) ================= */
 (function () {
-  const canvas = document.getElementById("fx");
+  const canvas = $("fx");
   const ctx = canvas.getContext("2d");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduceMotion) return; // static gradient only
@@ -329,15 +797,15 @@
       x: Math.random() * W,
       y: anyY ? Math.random() * H : -10 - Math.random() * 40,
       r: 0.8 + Math.random() * 2.2,
-      vy: 0.25 + Math.random() * 0.7,          // fall speed
-      sway: Math.random() * Math.PI * 2,       // sway phase
+      vy: 0.25 + Math.random() * 0.7,
+      sway: Math.random() * Math.PI * 2,
       swayAmp: 0.4 + Math.random() * 0.9,
       swaySpd: 0.008 + Math.random() * 0.02,
-      tw: Math.random() * Math.PI * 2,         // twinkle phase
+      tw: Math.random() * Math.PI * 2,
       twSpd: 0.02 + Math.random() * 0.05,
       baseA: 0.35 + Math.random() * 0.5,
       hue: Math.random() * 360,
-      boost: 0                                // mouse interaction glow
+      boost: 0
     };
   }
 
@@ -367,14 +835,12 @@
     ctx.clearRect(0, 0, W, H);
     const t = performance.now() * 0.001;
 
-    // --- ambient flakes ---
     for (const f of flakes) {
       f.sway += f.swaySpd;
       f.tw += f.twSpd;
       f.y += f.vy;
       f.x += Math.sin(f.sway) * f.swayAmp * 0.35;
 
-      // mouse repel + glow
       let boost = 0;
       if (mouse.active) {
         const dx = f.x - mouse.x, dy = f.y - mouse.y;
@@ -387,14 +853,14 @@
           boost = force;
         }
       }
-      f.boost += (boost - f.boost) * 0.15; // smooth
+      f.boost += (boost - f.boost) * 0.15;
 
       if (f.y > H + 12) { Object.assign(f, makeFlake(false)); continue; }
       if (f.x < -12) f.x = W + 12; else if (f.x > W + 12) f.x = -12;
 
       const alpha = Math.min(1, f.baseA * (0.55 + 0.45 * Math.sin(f.tw)) + f.boost * 0.6);
       const size = f.r * (1 + f.boost * 0.9);
-      const hue = (f.hue + t * 6) % 360; // slow aurora hue drift
+      const hue = (f.hue + t * 6) % 360;
 
       ctx.beginPath();
       ctx.fillStyle = `hsla(${hue}, 85%, ${72 + f.boost * 18}%, ${alpha})`;
@@ -402,12 +868,11 @@
       ctx.fill();
     }
 
-    // --- tap bursts ---
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i];
       b.x += b.vx; b.y += b.vy;
-      b.vy += 0.045;                 // gravity
-      b.vx *= 0.985;                 // drag
+      b.vy += 0.045;
+      b.vx *= 0.985;
       b.life -= b.decay;
       if (b.life <= 0) { bursts.splice(i, 1); continue; }
       ctx.beginPath();
@@ -417,7 +882,6 @@
     }
   }
 
-  // --- loop with visibility pause ---
   let rafId = null;
   function loop() { frame(); rafId = requestAnimationFrame(loop); }
   function start() { if (!rafId) rafId = requestAnimationFrame(loop); }
@@ -427,13 +891,12 @@
     document.hidden ? stop() : start();
   });
 
-  // --- input ---
   window.addEventListener("pointermove", (e) => {
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
   }, { passive: true });
   window.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button, .card")) return; // don't burst on UI
+    if (e.target.closest("a, button, .card, .widget")) return;
     spawnBurst(e.clientX, e.clientY);
   }, { passive: true });
   window.addEventListener("resize", resize);
@@ -447,15 +910,13 @@ const TZ = "Asia/Kuching"; // Malaysia/Sabah = UTC+8, no DST
 
 function tick() {
   const now = new Date();
-  const time = now.toLocaleTimeString("en-GB", {
+  $("time").textContent = now.toLocaleTimeString("en-GB", {
     timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   });
-  const ampm = now.toLocaleTimeString("en-US", {
+  $("ampm").textContent = now.toLocaleTimeString("en-US", {
     timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
   }).split(" ")[1] || "";
-  document.getElementById("time").textContent = time;
-  document.getElementById("ampm").textContent = ampm;
-  document.getElementById("date").textContent = now.toLocaleDateString("en-MY", {
+  $("date").textContent = now.toLocaleDateString("en-MY", {
     timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric"
   });
 }
@@ -464,7 +925,7 @@ setInterval(tick, 1000);
 
 /* ================= Weather (Open-Meteo, no API key) ================= */
 const LAT = 5.2767, LON = 118.3556;
-const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
   `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
   `&timezone=Asia%2FKuching`;
 
@@ -483,13 +944,12 @@ const WMO = {
 
 async function loadWeather() {
   const iconEl = document.querySelector("#weather .icon");
-  const tempEl = document.getElementById("w-temp");
-  const metaEl = document.getElementById("w-meta");
+  const tempEl = $("w-temp");
+  const metaEl = $("w-meta");
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const j = await res.json();
-    const c = j.current;
+    const j = await fetchJSON(weatherUrl);
+    const c = j && j.current;
+    if (!c) throw new Error("bad response");
     const [label, icon] = WMO[c.weather_code] || ["—", "🌡️"];
     iconEl.textContent = icon;
     tempEl.innerHTML = Math.round(c.temperature_2m) + "°C";
@@ -502,7 +962,662 @@ async function loadWeather() {
   }
 }
 loadWeather();
-setInterval(loadWeather, 10 * 60 * 1000); // refresh every 10 min
+setInterval(loadWeather, 10 * 60 * 1000);
+
+/* ================= Calculator ================= */
+(function () {
+  // Tokenizer: numbers, binary ops + - * / ^, postfix %, unary minus/plus
+  function tokenize(src) {
+    const tokens = [];
+    let i = 0;
+    let expectOperand = true; // true after an operator / '(' / start
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === " ") { i++; continue; }
+      if (/[0-9.]/.test(ch)) {
+        let j = i;
+        while (j < src.length && /[0-9.]/.test(src[j])) j++;
+        const raw = src.slice(i, j);
+        const v = parseFloat(raw);
+        if (isNaN(v) || (raw.match(/\./g) || []).length > 1) return null;
+        tokens.push({ t: "n", v });
+        i = j; expectOperand = false; continue;
+      }
+      if (ch === "%") { tokens.push({ t: "p" }); i++; continue; } // postfix percent
+      if (ch === "+" && expectOperand) { i++; continue; }        // unary plus → skip
+      if (ch === "-" && expectOperand) { tokens.push({ t: "o", v: "u" }); i++; continue; }
+      if ("+-*/^".includes(ch)) {
+        tokens.push({ t: "o", v: ch });
+        i++; expectOperand = true; continue;
+      }
+      if (ch === "(") { tokens.push({ t: "(" }); i++; expectOperand = true; continue; }
+      if (ch === ")") { tokens.push({ t: ")" }); i++; expectOperand = false; continue; }
+      return null; // invalid char
+    }
+    return tokens;
+  }
+
+  const PREC = { "+": 1, "-": 1, "*": 2, "/": 2, "u": 4, "^": 3 };
+  const RIGHT_ASSOC = { "^": true, "u": true };
+
+  function toRPN(tokens) {
+    const out = [], ops = [];
+    for (const tk of tokens) {
+      if (tk.t === "n") { out.push(tk.v); continue; }
+      if (tk.t === "p") { out.push("%"); continue; } // postfix percent → unary op marker
+      if (tk.t === "(") { ops.push("("); continue; }
+      if (tk.t === ")") {
+        while (ops.length && ops[ops.length - 1] !== "(") out.push(ops.pop());
+        if (!ops.length) return null; // unbalanced
+        ops.pop(); continue;
+      }
+      // operator
+      while (ops.length) {
+        const top = ops[ops.length - 1];
+        if (top === "(") break;
+        const tp = PREC[top], cp = PREC[tk.v];
+        if (tp > cp || (tp === cp && !RIGHT_ASSOC[tk.v])) out.push(ops.pop());
+        else break;
+      }
+      ops.push(tk.v);
+    }
+    while (ops.length) {
+      const top = ops.pop();
+      if (top === "(") return null;
+      out.push(top);
+    }
+    return out;
+  }
+
+  function evalRPN(rpn) {
+    const st = [];
+    for (const item of rpn) {
+      if (typeof item === "number") { st.push(item); continue; }
+      if (item === "%") {
+        if (!st.length) return NaN;
+        st.push(st.pop() / 100);
+        continue;
+      }
+      if (item === "u") {
+        if (!st.length) return NaN;
+        st.push(-st.pop());
+        continue;
+      }
+      if (st.length < 2) return NaN;
+      const b = st.pop(), a = st.pop();
+      switch (item) {
+        case "+": st.push(a + b); break;
+        case "-": st.push(a - b); break;
+        case "*": st.push(a * b); break;
+        case "/": st.push(b === 0 ? NaN : a / b); break;
+        case "^": st.push(Math.pow(a, b)); break;
+        default: return NaN;
+      }
+      if (!isFinite(st[st.length - 1])) return NaN;
+    }
+    return st.length === 1 ? st[0] : NaN;
+  }
+
+  function evaluate(expr) {
+    if (!expr) return NaN;
+    const tokens = tokenize(expr);
+    if (!tokens || !tokens.length) return NaN;
+    const rpn = toRPN(tokens);
+    if (!rpn) return NaN;
+    const v = evalRPN(rpn);
+    return isFinite(v) ? v : NaN;
+  }
+
+  // --- UI ---
+  let expr = "";
+  const exprEl = $("calc-expr"), outEl = $("calc-out");
+  const PRETTY = { "*": "×", "/": "÷", "-": "−", "+": "+", "%": "%", "^": "^" };
+
+  function pretty(s) {
+    return s.replace(/[*/\-+^%()]/g, c => PRETTY[c] || c).replace(/\./g, ".");
+  }
+
+  function fmtNum(v) {
+    if (isNaN(v)) return "Error";
+    if (v === Infinity || v === -Infinity) return "Error";
+    // avoid float noise
+    let s = String(parseFloat(v.toPrecision(12)));
+    if (s.length > 12) s = v.toExponential(6);
+    return s;
+  }
+
+  function render() {
+    exprEl.textContent = pretty(expr) || " ";
+    if (expr === "") { outEl.textContent = "0"; return; }
+    const live = evaluate(expr);
+    outEl.textContent = isNaN(live) ? "…" : fmtNum(live);
+    exprEl.scrollLeft = exprEl.scrollWidth;
+  }
+
+  function press(key) {
+    if (key === "C") { expr = ""; render(); return; }
+    if (key === "⌫") { expr = expr.slice(0, -1); render(); return; }
+    if (key === "=") {
+      const v = evaluate(expr);
+      expr = isNaN(v) ? "" : String(parseFloat(v.toPrecision(12)));
+      render();
+      return;
+    }
+    if (key === "±") {
+      // negate last number or wrap expression
+      const m = expr.match(/(\d+\.?\d*)$/);
+      if (m) {
+        const num = m[1];
+        const idx = expr.length - num.length;
+        const before = expr.slice(0, idx);
+        expr = before + (num.startsWith("-") ? num.slice(1) : "-" + num);
+      } else if (expr) {
+        expr = "-(" + expr + ")";
+      }
+      render(); return;
+    }
+    // operator / digit / paren input
+    const last = expr.slice(-1);
+    const isOp = "+-*/^%".includes(key);
+    if (isOp) {
+      if (expr === "" && key !== "-") return;
+      if (isOp && "+-*/^".includes(key) && "+-*/^".includes(last)) {
+        expr = expr.slice(0, -1) + key; // replace trailing operator
+      } else if (key === "%" && (last === ")" || /\d/.test(last))) {
+        expr += key;
+      } else if (key !== "%" && expr !== "") {
+        expr += key;
+      }
+    } else if (key === ".") {
+      // prevent multiple dots in current number
+      const tail = expr.match(/\d*\.?\d*$/)[0];
+      if (tail.includes(".")) return;
+      if (expr === "" || /[+\-*/^(]$/.test(expr)) expr += "0";
+      expr += ".";
+    } else if (/[0-9]/.test(key)) {
+      expr += key;
+    } else if (key === "(") {
+      if (expr === "" || /[+\-*/^(]$/.test(expr)) expr += key;
+    } else if (key === ")") {
+      const open = (expr.match(/\(/g) || []).length;
+      const close = (expr.match(/\)/g) || []).length;
+      if (open > close && /[\d.)]$/.test(expr)) expr += key;
+    }
+    render();
+  }
+
+  const KEYS = [
+    ["C", "⌫", "%", "÷"],
+    ["7", "8", "9", "×"],
+    ["4", "5", "6", "−"],
+    ["1", "2", "3", "+"],
+    ["±", "0", ".", "="]
+  ];
+  const MAP = { "×": "*", "÷": "/", "−": "-" };
+
+  const grid = $("calc-grid");
+  KEYS.forEach(row => row.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "calc-btn" + ("+-*/".includes(MAP[k] || k) ? " op" : "") +
+                  (["C","⌫","%","±"].includes(k) ? " util" : "") +
+                  (k === "=" ? " eq" : "");
+    b.textContent = k;
+    b.setAttribute("aria-label", k === "⌫" ? "backspace" : k);
+    b.addEventListener("click", () => press(MAP[k] || k));
+    grid.appendChild(b);
+  }));
+
+  render();
+})();
+
+/* ================= Timer / Stopwatch / Pomodoro ================= */
+(function () {
+  const MIN = 60 * 1000;
+  const state = {
+    mode: "timer",          // "timer" | "sw" | "pomo"
+    running: false,
+    started: false,         // ever started (for status label)
+    iv: null,
+    endAt: 0,               // countdown wall-clock end (running)
+    remainingMs: 5 * MIN,   // countdown remaining (paused / preset)
+    duration: 5 * MIN,      // timer preset duration
+    swBase: 0, swStart: 0    // stopwatch elapsed base / start timestamp
+  };
+  // pomodoro session state
+  const pomo = { workMs: 25 * MIN, shortMs: 5 * MIN, longMs: 15 * MIN,
+                 workDone: 0, onBreak: false, longNext: false };
+
+  const displayEl = $("t-display"), subEl = $("t-sub"),
+        toggleBtn = $("t-toggle"), resetBtn = $("t-reset"), presetsEl = $("t-presets");
+
+  function fmt(ms) {
+    ms = Math.max(0, ms);
+    const total = Math.floor(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+
+  const perfNow = () => performance.now();
+
+  function remaining() {
+    if (state.mode === "sw") return state.swBase + (state.running ? perfNow() - state.swStart : 0);
+    return state.running ? Math.max(0, state.endAt - Date.now()) : state.remainingMs;
+  }
+
+  function pomoTarget() {
+    if (!pomo.onBreak) return pomo.workMs;
+    return pomo.longNext ? pomo.longMs : pomo.shortMs;
+  }
+
+  function pomoLabel() {
+    if (!pomo.onBreak) {
+      const n = (pomo.workDone % 4) + 1;
+      return `Focus · session ${n}/4`;
+    }
+    const n = pomo.longNext ? 4 : ((pomo.workDone % 4) || 4);
+    return `${pomo.longNext ? "Long break" : "Short break"} · session ${n}/4`;
+  }
+
+  function stopTimer() {
+    state.running = false;
+    if (state.iv) { clearInterval(state.iv); state.iv = null; }
+    toggleBtn.textContent = "▶ Start";
+  }
+
+  let AC = null;
+  function beep() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.12, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.5);
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + 0.5);
+    } catch (e) { /* audio unavailable */ }
+  }
+
+  let origTitle = document.title;
+  function flashTitle() {
+    let n = 0;
+    const iv = setInterval(() => {
+      document.title = (n++ % 2 === 0) ? "⏰ Time's up!" : origTitle;
+      if (n > 9) { clearInterval(iv); document.title = origTitle; }
+    }, 800);
+  }
+
+  function update() {
+    if (state.mode === "sw") {
+      displayEl.textContent = fmt(remaining());
+      return;
+    }
+    const rem = remaining();
+    displayEl.textContent = fmt(rem);
+
+    if (state.mode === "pomo") {
+      subEl.textContent = pomoLabel();
+    } else {
+      subEl.textContent = state.running ? "Running…" : (state.started ? "Paused" : "Ready — pick a duration");
+    }
+
+    if (state.running && rem <= 0) {
+      beep();
+      flashTitle();
+      if (state.mode === "pomo") {
+        // advance session and auto-start next phase
+        if (!pomo.onBreak) {
+          pomo.workDone++;
+          pomo.onBreak = true;
+          pomo.longNext = (pomo.workDone % 4 === 0);
+        } else {
+          pomo.onBreak = false;
+          if (pomo.longNext) pomo.longNext = false;
+        }
+        state.remainingMs = pomoTarget();
+        state.endAt = Date.now() + state.remainingMs;
+        update();
+      } else {
+        state.remainingMs = 0;
+        stopTimer();
+        update();
+      }
+    }
+  }
+
+  function startTimer() {
+    if (state.running) { pauseTimer(); return; }
+    if (state.mode === "sw") {
+      state.swStart = perfNow();
+    } else {
+      let rem = remaining();
+      if (rem <= 0) {
+        state.remainingMs = state.mode === "pomo" ? pomoTarget() : state.duration;
+        rem = state.remainingMs;
+      }
+      state.endAt = Date.now() + rem;
+    }
+    state.running = true;
+    state.started = true;
+    state.iv = setInterval(update, 100);
+    toggleBtn.textContent = "⏸ Pause";
+    update();
+  }
+
+  function pauseTimer() {
+    if (!state.running) return;
+    if (state.mode !== "sw") {
+      state.remainingMs = Math.max(0, state.endAt - Date.now());
+    } else {
+      state.swBase += perfNow() - state.swStart;
+    }
+    stopTimer();
+    update();
+  }
+
+  function resetAll() {
+    stopTimer();
+    if (state.mode === "sw") {
+      state.swBase = 0;
+    } else if (state.mode === "pomo") {
+      pomo.workDone = 0; pomo.onBreak = false; pomo.longNext = false;
+      state.remainingMs = pomo.workMs;
+    } else {
+      state.remainingMs = state.duration;
+    }
+    update();
+  }
+
+  // mode tabs
+  document.querySelectorAll(".t-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      if (state.mode === tab.dataset.mode) return;
+      stopTimer();
+      state.mode = tab.dataset.mode;
+      document.querySelectorAll(".t-tab").forEach(t => t.classList.toggle("active", t === tab));
+      presetsEl.style.display = state.mode === "timer" ? "" : "none";
+      if (state.mode === "sw") {
+        state.swBase = 0;
+        subEl.textContent = "Stopwatch";
+      } else if (state.mode === "pomo") {
+        pomo.workDone = 0; pomo.onBreak = false; pomo.longNext = false;
+        state.remainingMs = pomo.workMs;
+        subEl.textContent = pomoLabel();
+      } else {
+        state.remainingMs = state.duration;
+        subEl.textContent = "Countdown timer";
+      }
+      update();
+    });
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    if (state.running) pauseTimer(); else startTimer();
+  });
+  resetBtn.addEventListener("click", resetAll);
+
+  presetsEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".t-preset");
+    if (!b || state.mode !== "timer") return;
+    state.duration = parseInt(b.dataset.sec, 10) * 1000;
+    stopTimer();
+    state.remainingMs = state.duration;
+    subEl.textContent = "Countdown timer";
+    update();
+  });
+
+  state.remainingMs = state.duration;
+  update();
+})();
+
+/* ================= Speed test (Cloudflare, no key) ================= */
+(function () {
+  const body = $("speed-body"), btn = $("speed-btn");
+  const CF = "https://speed.cloudflare.com";
+
+  function cell(label, id) {
+    return `<div class="speed-cell"><span class="v" id="${id}">—</span><span class="k">${label}</span></div>`;
+  }
+
+  function renderShell() {
+    body.innerHTML =
+      `<div class="speed-grid">` +
+      cell("Ping", "sp-ping") + cell("Download", "sp-down") + cell("Upload", "sp-up") +
+      `</div><div class="w-status" id="sp-status"></div>` +
+      `<button class="speed-btn" id="speed-btn2">↻ Test again</button>`;
+    $("speed-btn2").addEventListener("click", run);
+  }
+
+  function setStatus(t) { const el = $("sp-status"); if (el) el.textContent = t; }
+  const setV = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+
+  async function timedFetch(url, opts, timeoutMs) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, Object.assign({ signal: ctrl.signal, cache: "no-store" }, opts));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return { res, ms: performance.now() - t0 };
+    } finally { clearTimeout(t); }
+  }
+
+  async function measurePing() {
+    // 3 small requests, average the best two
+    const times = [];
+    for (let i = 0; i < 3; i++) {
+      try {
+        const { ms } = await timedFetch(`${CF}/__down?bytes=25000&r=${Math.random()}`, null, 8000);
+        times.push(ms);
+      } catch (e) { /* skip failed sample */ }
+    }
+    if (!times.length) return null;
+    times.sort((a, b) => a - b);
+    return Math.round((times[0] + times[Math.min(1, times.length - 1)]) / 2);
+  }
+
+  async function run() {
+    btn.disabled = true;
+    renderShell();
+    setStatus("Measuring ping…");
+    try {
+      const ping = await measurePing();
+      setV("sp-ping", ping === null ? "—" : ping + " ms");
+
+      setStatus("Downloading 2.5 MB…");
+      const dBytes = 2500000;
+      let dMbps = null;
+      try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 25000);
+        const t0 = performance.now();
+        const res = await fetch(`${CF}/__down?bytes=${dBytes}&r=${Math.random()}`, { signal: ctrl.signal, cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const buf = await res.arrayBuffer();
+        const dt = (performance.now() - t0) / 1000;
+        clearTimeout(to);
+        if (dt > 0) dMbps = (buf.byteLength * 8) / dt / 1e6;
+      } catch (e) { /* leave — */ }
+      setV("sp-down", dMbps === null ? "—" : dMbps.toFixed(1) + " Mbps");
+
+      setStatus("Uploading 1 MB…");
+      let uMbps = null;
+      try {
+        const payload = new Uint8Array(1000000);
+        for (let i = 0; i < payload.length; i++) payload[i] = (Math.random() * 256) | 0;
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 25000);
+        const t0 = performance.now();
+        const res = await fetch(`${CF}/__up?r=${Math.random()}`, {
+          method: "POST", body: payload, signal: ctrl.signal, cache: "no-store"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        await res.arrayBuffer();
+        const dt = (performance.now() - t0) / 1000;
+        clearTimeout(to);
+        if (dt > 0) uMbps = (payload.byteLength * 8) / dt / 1e6;
+      } catch (e) { /* leave — */ }
+      setV("sp-up", uMbps === null ? "—" : uMbps.toFixed(1) + " Mbps");
+
+      setStatus(dMbps === null && uMbps === null ? "Test failed — check connection." : "Done · via Cloudflare");
+      $("speed-btn2").textContent = "↻ Test again";
+    } catch (e) {
+      setStatus("Test failed — " + (e && e.message ? e.message : "network error"));
+    }
+    btn.disabled = false;
+  }
+
+  btn.addEventListener("click", run);
+})();
+
+/* ================= Air quality (Open-Meteo Air Quality, no key) ================= */
+async function loadAQI() {
+  const body = $("aqi-body");
+  try {
+    const j = await fetchJSON(
+      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}` +
+      `&current=us_aqi,pm2_5,pm10,european_aqi`, 12000);
+    const c = j && j.current;
+    if (!c || c.us_aqi === undefined) throw new Error("bad response");
+    const aqi = Math.round(c.us_aqi);
+    const bands = [
+      [0, 50, "Good", "#3fb950"], [51, 100, "Moderate", "#d29922"],
+      [101, 150, "USG", "#f0883e"], [151, 200, "Unhealthy", "#f85149"],
+      [201, 300, "Very Unhealthy", "#da3633"], [301, 500, "Hazardous", "#a371f7"]
+    ];
+    const b = bands.find(([lo, hi]) => aqi >= lo && aqi <= hi) || bands[bands.length - 1];
+    const pct = Math.min(100, Math.max(2, (aqi / 300) * 100));
+    body.innerHTML =
+      `<div class="aqi-main"><span class="aqi-num" style="color:${b[3]}">${aqi}</span>` +
+      `<span class="aqi-label" style="color:${b[3]}">US AQI · ${b[2]}</span></div>` +
+      `<div class="aqi-bar"><div style="width:${pct}%;background:${b[3]}"></div></div>` +
+      `<div class="aqi-meta">PM2.5 ${c.pm2_5 !== undefined ? c.pm2_5 : "—"} µg/m³ · PM10 ${c.pm10 !== undefined ? c.pm10 : "—"} µg/m³` +
+      (c.european_aqi !== undefined ? ` · EU AQI ${Math.round(c.european_aqi)}` : "") + `</div>`;
+  } catch (e) {
+    widgetError("aqi-body", e, "aqi");
+  }
+}
+loaders.aqi = loadAQI;
+
+/* ================= Malaysia holidays (MyCal primary, DYDX fallback) ================= */
+// Normalize both APIs to [{date:"YYYY-MM-DD", name:"..."}] sorted ascending
+async function fetchHolidaysMyCal(year) {
+  const j = await fetchJSON(
+    `https://mycal-api.huijun00100101.workers.dev/v1/holidays?year=${year}&state=sabah&limit=50`, 12000);
+  const arr = j && Array.isArray(j.data) ? j.data : (Array.isArray(j) ? j : []);
+  return arr
+    .filter(h => h && h.date && h.isPublicHoliday !== false)
+    .map(h => ({ date: h.date, name: (h.name && (h.name.en || h.name.ms)) || h.name || "Holiday" }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+async function fetchHolidaysDyxd(year) {
+  const j = await fetchJSON(`https://malaysia-holiday.dydxsoft.my/api/v1/holidays?year=${year}&state_code=SBH`, 12000);
+  const arr = j && Array.isArray(j.data) ? j.data : [];
+  return arr
+    .filter(h => h && h.date && (!h.state_codes || h.state_codes.includes("SBH")))
+    .map(h => ({ date: h.date, name: h.name || "Holiday" }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+async function loadHolidays() {
+  const body = $("hol-body");
+  try {
+    const year = new Date().getFullYear();
+    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: TZ }); // YYYY-MM-DD
+
+    // Try primary, then fallback, for current year; if empty also try next year
+    let list = [];
+    const sources = [fetchHolidaysMyCal, fetchHolidaysDyxd];
+    for (const yr of [year, year + 1]) {
+      for (const src of sources) {
+        try {
+          const all = await src(yr);
+          const upcoming = all.filter(h => h.date >= todayStr);
+          if (upcoming.length) { list = upcoming.slice(0, 3); break; }
+          if (yr === year && all.length) { /* year exhausted, try next year */ }
+        } catch (e) { /* try next source */ }
+      }
+      if (list.length) break;
+    }
+    if (!list.length) throw new Error("no holidays");
+
+    const now = new Date(todayStr + "T00:00:00");
+    const items = list.map((h, i) => {
+      const d = new Date(h.date + "T00:00:00");
+      const days = Math.round((d - now) / 86400000);
+      const when = days === 0 ? "Today!" : days === 1 ? "Tomorrow" : `in ${days} days`;
+      const dateStr = d.toLocaleDateString("en-MY", { day: "numeric", month: "short" });
+      return `<li class="${i === 0 ? "next" : ""}"><span class="h-name">${esc(h.name)}</span>` +
+        `<span class="h-when">${dateStr} · ${when}</span></li>`;
+    }).join("");
+    body.innerHTML = `<ul class="hol-list">${items}</ul>`;
+  } catch (e) {
+    widgetError("hol-body", e, "hol");
+  }
+}
+loaders.hol = loadHolidays;
+
+/* ================= IP & location (ipwho.is, no key) ================= */
+async function loadIP() {
+  const body = $("ip-body");
+  try {
+    const j = await fetchJSON("https://ipwho.is/", 12000);
+    if (!j || j.success === false) throw new Error(j && j.message ? j.message : "lookup failed");
+    const flag = j.country_code
+      ? String.fromCodePoint(...[...j.country_code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65))
+      : "🌐";
+    const geo = [j.city, j.region, j.country].filter(Boolean).join(", ");
+    body.innerHTML =
+      `<div class="ip-main">${esc(j.ip || "—")}</div>` +
+      `<div class="ip-geo">${flag} ${esc(geo || "Unknown location")}</div>` +
+      `<div class="aqi-meta" style="margin-top:0.4rem">${esc((j.connection && (j.connection.isp || j.connection.org)) || "")}</div>`;
+  } catch (e) {
+    widgetError("ip-body", e, "ip");
+  }
+}
+loaders.ip = loadIP;
+
+/* ================= Exchange rate MYR (open.er-api.com, no key) ================= */
+async function loadFX() {
+  const body = $("fx-body");
+  try {
+    const j = await fetchJSON("https://open.er-api.com/v6/latest/MYR", 12000);
+    if (!j || j.result !== "success" || !j.rates) throw new Error("bad response");
+    const codes = ["USD", "EUR", "GBP", "CNY"];
+    const rows = codes.map(c => {
+      const r = j.rates[c];
+      return `<li><span class="f-code">${c}</span><span class="f-val">${r !== undefined ? r.toFixed(4) : "—"}</span></li>`;
+    }).join("");
+    body.innerHTML =
+      `<div class="fx-base">1 MYR =</div><ul class="fx-list">${rows}</ul>` +
+      `<div class="aqi-meta" style="margin-top:0.5rem">Updated ${esc(j.time_last_update_utc || "")} · open.er-api.com</div>`;
+  } catch (e) {
+    widgetError("fx-body", e, "fx");
+  }
+}
+loaders.fx = loadFX;
+
+/* ================= Lazy-load data widgets on scroll into view ================= */
+(function () {
+  const targets = document.querySelectorAll(".widget[data-load]");
+  if (!("IntersectionObserver" in window)) {
+    // fallback: load all immediately
+    ["aqi", "hol", "ip", "fx"].forEach(k => loaders[k] && loaders[k]());
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const key = en.target.dataset.load;
+      io.unobserve(en.target);
+      if (key === "speed") return; // speed test is user-initiated
+      if (loaders[key]) loaders[key]();
+    });
+  }, { rootMargin: "200px" });
+  targets.forEach(t => io.observe(t));
+})();
 </script>
 
 </body>
