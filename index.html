@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="ureachcomputerldu — clock, weather, calculator, timer, speed test, air quality, holidays, IP lookup and exchange rates.">
+<meta name="description" content="ureachcomputerldu — clock, weather and a set of handy widgets: calculator, timer, speed test, air quality, holidays and currency converter.">
 <title>ureachcomputerldu</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -39,20 +40,21 @@
   body {
     min-height: 100vh;
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: center;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     color: #e6edf3;
-    padding: 2.5rem 1.25rem 3rem;
+    padding: 2.5rem 1.25rem;
   }
 
-  .wrap {
-    width: 100%;
-    max-width: 900px;
+  .stage {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 1.4rem;
+    justify-content: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 960px;
   }
 
   /* ---------- Hero card ---------- */
@@ -60,6 +62,7 @@
     position: relative;
     width: 100%;
     max-width: 430px;
+    flex-shrink: 0;
     background: rgba(10, 16, 26, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 20px;
@@ -268,52 +271,119 @@
     color: #5b6b7d;
   }
 
-  /* ---------- Widget grid ---------- */
-  .widgets {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-    gap: 1rem;
-    margin-top: 0.4rem;
+  /* ---------- Widget dock (tabs at bottom of card) ---------- */
+  .dock {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .widget {
+  .dock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #aeb9c6;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease,
+                color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .dock-btn .emoji { font-size: 0.95rem; line-height: 1; }
+
+  .dock-btn:hover {
+    color: #fff;
+    border-color: rgba(88, 166, 255, 0.5);
+    background: rgba(88, 166, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .dock-btn.active {
+    color: #fff;
+    background: rgba(88, 166, 255, 0.2);
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.25), 0 4px 14px rgba(88, 166, 255, 0.18);
+  }
+
+  .dock-btn:active { transform: scale(0.96); }
+  .dock-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  /* ---------- Widget panel (opens beside the card) ---------- */
+  .panel {
+    display: none;
+    width: min(430px, 94vw);
+    flex-shrink: 0;
     background: rgba(10, 16, 26, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
-    padding: 1.1rem 1.2rem;
+    border-radius: 20px;
+    padding: 1.3rem 1.4rem;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
-  .w-head {
+  .panel.open {
+    display: block;
+    animation: panelIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(18px) scale(0.98); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .panel-head {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.7rem;
-    padding-bottom: 0.55rem;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .w-head .w-emoji { font-size: 1.05rem; line-height: 1; }
-  .w-head .w-title {
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.6px;
+  .panel-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
     color: #aeb9c6;
   }
 
-  .w-body { flex: 1; font-size: 0.9rem; }
-  .w-body .muted { color: #8b98a9; }
-  .w-body .err { color: #f0a3a3; }
+  .panel-close {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+    line-height: 1;
+    color: #8b98a9;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .panel-close:hover { background: rgba(248, 81, 73, 0.18); color: #ff9b95; border-color: rgba(248, 81, 73, 0.4); }
+  .panel-close:active { transform: scale(0.92); }
+  .panel-close:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  .pw { display: none; }
+  .pw.active { display: block; }
 
   .w-status { color: #8b98a9; font-size: 0.85rem; padding: 0.4rem 0; }
+  .w-status.err { color: #f0a3a3; }
 
   .w-retry {
     margin-top: 0.6rem;
@@ -333,10 +403,11 @@
     border-color: rgba(88, 166, 255, 0.5);
     transform: translateY(-1px);
   }
-
   .w-retry:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 
-  /* ---------- Calculator ---------- */
+  .muted { color: #8b98a9; }
+
+  /* ---------- Calculator (commercial desk layout) ---------- */
   .calc-display {
     background: rgba(0, 0, 0, 0.28);
     border-radius: 10px;
@@ -371,13 +442,13 @@
 
   .calc-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.45rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
   }
 
   .calc-btn {
-    padding: 0.62rem 0;
-    font-size: 1.05rem;
+    padding: 0.75rem 0;
+    font-size: 1.15rem;
     font-family: inherit;
     color: #e6edf3;
     background: rgba(255, 255, 255, 0.06);
@@ -393,10 +464,8 @@
   .calc-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
 
   .calc-btn.op { color: #79c0ff; background: rgba(88, 166, 255, 0.1); }
-  .calc-btn.util { color: #8b98a9; font-size: 0.82rem; }
-  .calc-btn.fn { color: #d2a8ff; background: rgba(210, 168, 255, 0.08); font-size: 0.85rem; }
+  .calc-btn.util { color: #8b98a9; font-size: 0.95rem; }
   .calc-btn.eq {
-    grid-column: span 2;
     color: #fff;
     background: linear-gradient(135deg, #1f6feb, #388bfd);
     border-color: transparent;
@@ -404,7 +473,7 @@
   }
   .calc-btn.eq:hover { filter: brightness(1.15); }
 
-  /* ---------- Timer / stopwatch / pomodoro ---------- */
+  /* ---------- Timer / Stopwatch / Pomodoro ---------- */
   .t-tabs {
     display: flex;
     gap: 0.35rem;
@@ -435,7 +504,7 @@
   .t-tab:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
 
   .t-display {
-    font-size: 2.4rem;
+    font-size: 2.6rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -446,7 +515,7 @@
 
   .t-sub {
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: #8b98a9;
     min-height: 1.2em;
     margin-bottom: 0.6rem;
@@ -504,15 +573,6 @@
   .t-btn.ghost:hover { background: rgba(255, 255, 255, 0.12); box-shadow: none; }
   .t-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 
-  .t-lap {
-    text-align: center;
-    font-size: 0.8rem;
-    color: #8b98a9;
-    margin-top: 0.55rem;
-    font-variant-numeric: tabular-nums;
-    min-height: 1.2em;
-  }
-
   /* ---------- Speed test ---------- */
   .speed-grid {
     display: grid;
@@ -557,41 +617,21 @@
   .speed-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 
   /* ---------- AQI ---------- */
-  .aqi-city {
-    width: 100%;
-    margin-bottom: 0.6rem;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.82rem;
-    font-family: inherit;
-    color: #e6edf3;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 8px;
-    outline: none;
-    cursor: pointer;
-  }
-  .aqi-city:focus { border-color: #58a6ff; }
-  .aqi-city option { background: #0a101a; color: #e6edf3; }
-
-  .aqi-main {
+  .aqi-list { list-style: none; }
+  .aqi-list li {
     display: flex;
+    justify-content: space-between;
     align-items: baseline;
     gap: 0.6rem;
-    margin-bottom: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.88rem;
   }
-
-  .aqi-num { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-  .aqi-label { font-size: 0.85rem; font-weight: 600; }
-
-  .aqi-meta { font-size: 0.8rem; color: #8b98a9; line-height: 1.5; }
-  .aqi-bar {
-    margin-top: 0.6rem;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-  }
-  .aqi-bar > div { height: 100%; border-radius: 3px; transition: width 0.6s ease, background 0.6s ease; }
+  .aqi-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .aqi-list .a-city { color: #e6edf3; }
+  .aqi-list .a-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .aqi-list .a-sub { display: block; font-size: 0.72rem; color: #8b98a9; font-weight: 400; }
+  .aqi-note { font-size: 0.72rem; color: #8b98a9; margin-top: 0.6rem; }
 
   /* ---------- Holidays ---------- */
   .hol-list { list-style: none; }
@@ -610,13 +650,13 @@
   .hol-list li.next .h-name { font-weight: 700; color: #79c0ff; }
 
   /* ---------- Forex converter ---------- */
-  .fx-conv { display: flex; flex-direction: column; gap: 0.5rem; }
+  .fx-conv { display: flex; flex-direction: column; gap: 0.55rem; }
 
   .fx-amt {
     width: 100%;
-    padding: 0.55rem 0.8rem;
-    font-size: 1.05rem;
-    font-weight: 600;
+    padding: 0.6rem 0.85rem;
+    font-size: 1.1rem;
+    font-weight: 700;
     font-family: inherit;
     font-variant-numeric: tabular-nums;
     color: #fff;
@@ -630,155 +670,33 @@
   .fx-amt::-webkit-outer-spin-button, .fx-amt::-webkit-inner-spin-button { -webkit-appearance: none; }
   .fx-amt[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
-  .fx-row { display: flex; align-items: center; gap: 0.5rem; }
-  .fx-sel {
-    flex: 1;
-    min-width: 0;
-    padding: 0.45rem 0.5rem;
-    font-size: 0.85rem;
-    font-family: inherit;
-    font-weight: 600;
-    color: #e6edf3;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 9px;
-    outline: none;
-    cursor: pointer;
-  }
-  .fx-sel:focus { border-color: #58a6ff; }
-  .fx-sel option { background: #0a101a; color: #e6edf3; }
-  .fx-arrow { color: #8b98a9; font-weight: 700; flex-shrink: 0; }
-
-  .fx-out {
-    font-size: 1.35rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  .fx-base {
     text-align: center;
-    padding: 0.5rem 0.3rem 0.15rem;
-    word-break: break-all;
-    line-height: 1.2;
+    font-size: 0.75rem;
+    color: #8b98a9;
+    margin-top: -0.2rem;
   }
-  .fx-out small { font-size: 0.75rem; font-weight: 500; color: #8b98a9; }
-  .fx-meta { font-size: 0.72rem; color: #8b98a9; text-align: center; }
 
-  /* ---------- Forex ---------- */
-  @media (min-width: 720px) {
-    .widget.calc, .widget.timer { grid-column: span 2; }
-    .widget.calc .calc-grid { max-width: 420px; margin: 0 auto; width: 100%; }
-    .widget.timer .t-display { font-size: 2.8rem; }
+  .fx-list { list-style: none; }
+  .fx-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.45rem 0.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.9rem;
   }
+  .fx-list li:last-child { border-bottom: none; }
+  .fx-list .f-code { font-weight: 600; color: #79c0ff; }
+  .fx-list .f-val { font-variant-numeric: tabular-nums; color: #e6edf3; font-weight: 600; }
+
+  .fx-meta { font-size: 0.72rem; color: #8b98a9; text-align: center; margin-top: 0.4rem; }
 
   @media (max-width: 380px) {
     .clock { font-size: 2.4rem; }
-    .widget { padding: 1rem; }
-  }
-
-  /* ================================================================
-     FIT MODE — everything on one viewport, no page scroll.
-     Landscape/desktop only: hero card left, widgets fill the rest
-     in a balanced 2-row grid. Mobile/portrait keeps scroll layout.
-     ================================================================ */
-  @media (min-width: 1150px) and (min-height: 700px) and (orientation: landscape) {
-    body {
-      height: 100vh;
-      padding: 1.25rem;
-      overflow: hidden;
-    }
-
-    .wrap {
-      display: grid;
-      grid-template-columns: minmax(350px, 430px) minmax(0, 1fr);
-      gap: 1.25rem;
-      height: 100%;
-      max-width: none;
-      align-items: stretch;
-    }
-
-    /* ---- hero card: fill column height, compact, scroll only if desperate ---- */
-    .card {
-      height: 100%;
-      max-width: none;
-      padding: 1.7rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .card::-webkit-scrollbar { display: none; }
-    .avatar { width: 68px; height: 68px; margin-bottom: 0.85rem; }
-    h1 { font-size: 1.15rem; }
-    .sub { margin-bottom: 1rem; }
-    .clock { font-size: 2.3rem; letter-spacing: 1px; }
-    .date { margin-bottom: 0.9rem; }
-    .weather { padding: 0.6rem 0.9rem; margin-bottom: 0.9rem; }
-    .weather .temp { font-size: 1.25rem; }
-    .links { margin-top: 0.7rem; gap: 0.5rem; }
-    .foot { margin-top: 0.8rem; }
-
-    /* ---- widget grid: 6-col × 2 rows (mid tier: 3+3 per row) ---- */
-    .widgets {
-      height: 100%;
-      max-width: 1300px;
-      margin: 0 auto;
-      width: 100%;
-      grid-template-columns: repeat(6, 1fr);
-      grid-template-rows: 1fr 1fr;
-      gap: 0.8rem;
-      align-content: stretch;
-    }
-
-    .widgets > .widget { grid-column: span 2; }
-
-    /* ---- compact widget internals so content fits the rows ---- */
-    .widget { padding: 0.85rem 0.95rem; border-radius: 14px; }
-    .w-head { margin-bottom: 0.5rem; padding-bottom: 0.4rem; }
-    .w-body { overflow: auto; scrollbar-width: none; min-height: 0; }
-    .w-body::-webkit-scrollbar { display: none; }
-
-    .calc-display { min-height: 42px; padding: 0.35rem 0.6rem; margin-bottom: 0.45rem; }
-    .calc-expr { font-size: 0.75rem; }
-    .calc-out { font-size: 1.15rem; }
-    .calc-grid { gap: 0.3rem; max-width: none; }
-    .calc-btn { padding: 0.32rem 0; font-size: 0.85rem; border-radius: 8px; }
-
-    .t-display { font-size: 1.9rem; padding: 0.25rem 0 0.1rem; }
-    .t-sub { margin-bottom: 0.45rem; font-size: 0.74rem; }
-    .t-tabs { margin-bottom: 0.5rem; }
-    .t-presets { margin-bottom: 0.5rem; }
-    .t-btn { padding: 0.45rem 1.1rem; font-size: 0.8rem; }
-
-    .speed-grid { gap: 0.4rem; }
-    .speed-cell { padding: 0.45rem 0.2rem; }
-    .speed-cell .v { font-size: 1rem; }
-    .speed-btn { margin-top: 0.55rem; padding: 0.5rem; font-size: 0.8rem; }
-
-    .aqi-num { font-size: 1.7rem; }
-    .aqi-label { font-size: 0.78rem; }
-    .aqi-main { margin-bottom: 0.35rem; }
-    .aqi-bar { margin-top: 0.45rem; }
-
-    .hol-list li { padding: 0.3rem 0; font-size: 0.82rem; }
-
-    /* compact new-widget controls */
-    .aqi-city { margin-bottom: 0.45rem; padding: 0.32rem 0.5rem; font-size: 0.78rem; }
-    .fx-conv { gap: 0.4rem; }
-    .fx-amt { padding: 0.45rem 0.7rem; font-size: 0.95rem; }
-    .fx-sel { padding: 0.38rem 0.45rem; font-size: 0.8rem; }
-    .fx-out { font-size: 1.15rem; padding-top: 0.35rem; }
-    .fx-meta { font-size: 0.68rem; }
-  }
-
-  /* tier 2 (≥1350px): calculator full-height left half;
-     right side = timer+speed on top, aqi+holidays+forex below */
-  @media (min-width: 1350px) and (min-height: 700px) and (orientation: landscape) {
-    .widgets {
-      grid-template-columns: repeat(12, 1fr);
-    }
-    .widgets > .widget:nth-child(1) { grid-column: span 6; grid-row: 1 / -1; } /* calc */
-    .widgets > .widget:nth-child(2) { grid-column: span 3; }                  /* timer */
-    .widgets > .widget:nth-child(3) { grid-column: span 3; }                  /* speed */
-    .widgets > .widget:nth-child(n+4) { grid-column: span 2; }                /* aqi, hol, fx */
+    .card { padding: 2rem 1.4rem; }
+    .calc-btn { padding: 0.65rem 0; font-size: 1.05rem; }
+    .t-display { font-size: 2.2rem; }
   }
 </style>
 </head>
@@ -787,7 +705,7 @@
 <div id="bg"></div>
 <canvas id="fx"></canvas>
 
-<div class="wrap">
+<div class="stage">
 
   <!-- ================= Hero card ================= -->
   <div class="card">
@@ -820,78 +738,78 @@
     </div>
 
     <div class="foot">Live clock &middot; Weather &amp; widgets via free public APIs</div>
+
+    <!-- Widget dock -->
+    <div class="dock" id="dock" role="tablist" aria-label="Widgets">
+      <button class="dock-btn" data-widget="calc" role="tab" aria-selected="false"><span class="emoji">🧮</span> Calc</button>
+      <button class="dock-btn" data-widget="timer" role="tab" aria-selected="false"><span class="emoji">⏱️</span> Timer</button>
+      <button class="dock-btn" data-widget="speed" role="tab" aria-selected="false"><span class="emoji">🚀</span> Speed</button>
+      <button class="dock-btn" data-widget="aqi" role="tab" aria-selected="false"><span class="emoji">😷</span> Air</button>
+      <button class="dock-btn" data-widget="hol" role="tab" aria-selected="false"><span class="emoji">🎉</span> Holidays</button>
+      <button class="dock-btn" data-widget="fx" role="tab" aria-selected="false"><span class="emoji">💱</span> Forex</button>
+    </div>
   </div>
 
-  <!-- ================= Widget grid ================= -->
-  <div class="widgets">
+  <!-- ================= Widget panel ================= -->
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <span class="panel-title" id="panel-title">Widget</span>
+      <button class="panel-close" id="panel-close" aria-label="Close panel">✕</button>
+    </div>
 
     <!-- Calculator -->
-    <div class="widget calc">
-      <div class="w-head"><span class="w-emoji">🧮</span><span class="w-title">Calculator</span></div>
-      <div class="w-body">
-        <div class="calc-display">
-          <div class="calc-expr" id="calc-expr"></div>
-          <div class="calc-out" id="calc-out">0</div>
-        </div>
-        <div class="calc-grid" id="calc-grid"></div>
+    <div class="pw" data-widget="calc">
+      <div class="calc-display">
+        <div class="calc-expr" id="calc-expr"></div>
+        <div class="calc-out" id="calc-out">0</div>
       </div>
+      <div class="calc-grid" id="calc-grid"></div>
     </div>
 
     <!-- Timer / Stopwatch / Pomodoro -->
-    <div class="widget timer">
-      <div class="w-head"><span class="w-emoji">⏱️</span><span class="w-title">Timer</span></div>
-      <div class="w-body">
-        <div class="t-tabs">
-          <button class="t-tab active" data-mode="timer">Timer</button>
-          <button class="t-tab" data-mode="sw">Stopwatch</button>
-          <button class="t-tab" data-mode="pomo">Pomodoro</button>
-        </div>
-        <div class="t-display" id="t-display">00:00</div>
-        <div class="t-sub" id="t-sub">Countdown timer</div>
-        <div class="t-presets" id="t-presets">
-          <button class="t-preset" data-sec="60">1m</button>
-          <button class="t-preset" data-sec="300">5m</button>
-          <button class="t-preset" data-sec="600">10m</button>
-          <button class="t-preset" data-sec="1500">25m</button>
-        </div>
-        <div class="t-controls">
-          <button class="t-btn" id="t-toggle">▶ Start</button>
-          <button class="t-btn ghost" id="t-reset">↺ Reset</button>
-        </div>
+    <div class="pw" data-widget="timer">
+      <div class="t-tabs">
+        <button class="t-tab active" data-mode="timer">Timer</button>
+        <button class="t-tab" data-mode="sw">Stopwatch</button>
+        <button class="t-tab" data-mode="pomo">Pomodoro</button>
+      </div>
+      <div class="t-display" id="t-display">00:00</div>
+      <div class="t-sub" id="t-sub">Countdown timer</div>
+      <div class="t-presets" id="t-presets">
+        <button class="t-preset" data-sec="60">1m</button>
+        <button class="t-preset" data-sec="300">5m</button>
+        <button class="t-preset" data-sec="600">10m</button>
+        <button class="t-preset" data-sec="1500">25m</button>
+      </div>
+      <div class="t-controls">
+        <button class="t-btn" id="t-toggle">▶ Start</button>
+        <button class="t-btn ghost" id="t-reset">↺ Reset</button>
       </div>
     </div>
 
     <!-- Speed test -->
-    <div class="widget" data-load="speed">
-      <div class="w-head"><span class="w-emoji">🚀</span><span class="w-title">Speed Test</span></div>
-      <div class="w-body" id="speed-body">
+    <div class="pw" data-widget="speed" data-load="speed">
+      <div id="speed-body">
         <div class="w-status">Tap below to measure your connection.</div>
         <button class="speed-btn" id="speed-btn">Start test</button>
       </div>
     </div>
 
-    <!-- Air quality -->
-    <div class="widget" data-load="aqi">
-      <div class="w-head"><span class="w-emoji">😷</span><span class="w-title">Air Quality</span></div>
-      <div class="w-body" id="aqi-body">
-        <select class="aqi-city" id="aqi-city" aria-label="Choose city"></select>
-        <div id="aqi-content"><div class="w-status">Loading…</div></div>
-      </div>
+    <!-- Air quality (all cities) -->
+    <div class="pw" data-widget="aqi" data-load="aqi">
+      <div id="aqi-body"><div class="w-status">Loading…</div></div>
     </div>
 
     <!-- Malaysia holidays -->
-    <div class="widget" data-load="hol">
-      <div class="w-head"><span class="w-emoji">🎉</span><span class="w-title">Malaysia Holidays</span></div>
-      <div class="w-body" id="hol-body"><div class="w-status">Loading…</div></div>
+    <div class="pw" data-widget="hol" data-load="hol">
+      <div id="hol-body"><div class="w-status">Loading…</div></div>
     </div>
 
-    <!-- Exchange rate converter -->
-    <div class="widget" data-load="fx">
-      <div class="w-head"><span class="w-emoji">💱</span><span class="w-title">Currency Converter</span></div>
-      <div class="w-body" id="fx-body"><div class="w-status">Loading…</div></div>
+    <!-- Currency converter -->
+    <div class="pw" data-widget="fx" data-load="fx">
+      <div id="fx-body"><div class="w-status">Loading…</div></div>
     </div>
-
-  </div>
+  </aside>
 </div>
 
 <script>
@@ -924,6 +842,57 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest(".w-retry");
   if (btn && loaders[btn.dataset.retry]) loaders[btn.dataset.retry]();
 });
+
+/* ================= Panel / dock logic ================= */
+(function () {
+  const panel = $("panel");
+  const titleEl = $("panel-title");
+  const TITLES = {
+    calc: "Calculator", timer: "Timer", speed: "Speed Test",
+    aqi: "Air Quality", hol: "Holidays", fx: "Currency Converter"
+  };
+  let active = null;
+
+  function setActive(key) {
+    active = key;
+    document.querySelectorAll(".dock-btn").forEach(b => {
+      const on = b.dataset.widget === key;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".pw").forEach(p => {
+      p.classList.toggle("active", p.dataset.widget === key);
+    });
+    titleEl.textContent = TITLES[key] || "Widget";
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+  }
+
+  function closePanel() {
+    active = null;
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden", "true");
+    document.querySelectorAll(".dock-btn").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+  }
+
+  $("dock").addEventListener("click", (e) => {
+    const btn = e.target.closest(".dock-btn");
+    if (!btn) return;
+    const key = btn.dataset.widget;
+    if (active === key) closePanel(); else setActive(key);
+  });
+
+  $("panel-close").addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && active) closePanel();
+  });
+
+  // expose for data-widget lazy loading trigger (panel visibility)
+  window.__panelOpen = () => active !== null;
+})();
 
 /* ================= Particle engine (aurora glitter snowfall) ================= */
 (function () {
@@ -1054,7 +1023,7 @@ document.addEventListener("click", (e) => {
   }, { passive: true });
   window.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button, .card, .widget")) return;
+    if (e.target.closest("a, button, .card, .panel")) return;
     spawnBurst(e.clientX, e.clientY);
   }, { passive: true });
   window.addEventListener("resize", resize);
@@ -1122,7 +1091,7 @@ async function loadWeather() {
 loadWeather();
 setInterval(loadWeather, 10 * 60 * 1000);
 
-/* ================= Calculator ================= */
+/* ================= Calculator (commercial desk layout) ================= */
 (function () {
   // Tokenizer: numbers, binary ops + - * / ^, postfix %, unary minus/plus,
   // constants π/e, and function names sin cos tan ln log sqrt
@@ -1138,7 +1107,7 @@ setInterval(loadWeather, 10 * 60 * 1000);
   function tokenize(src) {
     const tokens = [];
     let i = 0;
-    let expectOperand = true; // true after an operator / '(' / function / start
+    let expectOperand = true;
     while (i < src.length) {
       const ch = src[i];
       if (ch === " ") { i++; continue; }
@@ -1160,8 +1129,8 @@ setInterval(loadWeather, 10 * 60 * 1000);
         else return null;
         i += w.length; expectOperand = false; continue;
       }
-      if (ch === "%") { tokens.push({ t: "p" }); i++; continue; } // postfix percent
-      if (ch === "+" && expectOperand) { i++; continue; }        // unary plus → skip
+      if (ch === "%") { tokens.push({ t: "p" }); i++; continue; }
+      if (ch === "+" && expectOperand) { i++; continue; }
       if (ch === "-" && expectOperand) { tokens.push({ t: "o", v: "u" }); i++; continue; }
       if ("+-*/^".includes(ch)) {
         tokens.push({ t: "o", v: ch });
@@ -1169,7 +1138,7 @@ setInterval(loadWeather, 10 * 60 * 1000);
       }
       if (ch === "(") { tokens.push({ t: "(" }); i++; expectOperand = true; continue; }
       if (ch === ")") { tokens.push({ t: ")" }); i++; expectOperand = false; continue; }
-      return null; // invalid char
+      return null;
     }
     return tokens;
   }
@@ -1181,8 +1150,8 @@ setInterval(loadWeather, 10 * 60 * 1000);
     const out = [], ops = [];
     for (const tk of tokens) {
       if (tk.t === "n") { out.push(tk.v); continue; }
-      if (tk.t === "p") { out.push("%"); continue; } // postfix percent → unary op marker
-      if (tk.t === "F") { ops.push({ f: tk.v }); continue; } // function name → ops stack
+      if (tk.t === "p") { out.push("%"); continue; }
+      if (tk.t === "F") { ops.push({ f: tk.v }); continue; }
       if (tk.t === "(") { ops.push("("); continue; }
       if (tk.t === ")") {
         let closed = false;
@@ -1191,12 +1160,10 @@ setInterval(loadWeather, 10 * 60 * 1000);
           if (t === "(") { closed = true; break; }
           out.push(typeof t === "object" ? t.f : t);
         }
-        if (!closed) return null; // unbalanced
-        // function marker directly below '(' → emit it
+        if (!closed) return null;
         if (ops.length && typeof ops[ops.length - 1] === "object") out.push(ops.pop().f);
         continue;
       }
-      // operator
       while (ops.length) {
         const top = ops[ops.length - 1];
         if (top === "(" || typeof top === "object") break;
@@ -1228,7 +1195,7 @@ setInterval(loadWeather, 10 * 60 * 1000);
         st.push(-st.pop());
         continue;
       }
-      if (FUNCS[item]) { // function name → unary apply
+      if (FUNCS[item]) {
         if (!st.length) return NaN;
         const r = FUNCS[item](st.pop());
         st.push(r);
@@ -1262,34 +1229,33 @@ setInterval(loadWeather, 10 * 60 * 1000);
 
   // --- UI ---
   let expr = "";
+  let lastAns = null;
   const exprEl = $("calc-expr"), outEl = $("calc-out");
   const PRETTY = { "*": "×", "/": "÷", "-": "−", "+": "+", "%": "%", "^": "^" };
 
   function pretty(s) {
-    return s.replace(/[*/\-+^%()]/g, c => PRETTY[c] || c).replace(/\./g, ".");
+    return s.replace(/[*/\-+^%()]/g, c => PRETTY[c] || c);
   }
 
   function fmtNum(v) {
-    if (isNaN(v)) return "Error";
-    if (v === Infinity || v === -Infinity) return "Error";
-    // avoid float noise
+    if (isNaN(v) || v === Infinity || v === -Infinity) return "Error";
     let s = String(parseFloat(v.toPrecision(12)));
     if (s.length > 12) s = v.toExponential(6);
     return s;
   }
 
   function render() {
-    exprEl.textContent = pretty(expr) || " ";
+    exprEl.textContent = pretty(expr) || " ";
     if (expr === "") { outEl.textContent = "0"; return; }
     const live = evaluate(expr);
     outEl.textContent = isNaN(live) ? "…" : fmtNum(live);
     exprEl.scrollLeft = exprEl.scrollWidth;
   }
 
-  let lastAns = null; // result of last '=' for the Ans key
+  const MAP = { "×": "*", "÷": "/", "−": "-" };
 
   function press(key) {
-    key = MAP[key] || key; // display glyphs → internal operators
+    key = MAP[key] || key;
     if (key === "C") { expr = ""; render(); return; }
     if (key === "⌫") { expr = expr.slice(0, -1); render(); return; }
     if (key === "=") {
@@ -1300,32 +1266,7 @@ setInterval(loadWeather, 10 * 60 * 1000);
       render();
       return;
     }
-    // ---- scientific / special keys ----
-    if (["sin", "cos", "tan", "ln", "log", "√"].includes(key)) {
-      // function insert only where an operand may start
-      if (expr === "" || /[+\-*/^(]$/.test(expr)) {
-        expr += (key === "√" ? "sqrt(" : key + "(");
-      }
-      render(); return;
-    }
-    if (key === "π" || key === "e") {
-      if (expr === "" || /[+\-*/^(]$/.test(expr)) expr += key;
-      render(); return;
-    }
-    if (key === "x²") {
-      if (/[\d.)πe]$/.test(expr)) expr += "^2";
-      render(); return;
-    }
-    if (key === "1/x") {
-      if (expr && /[\d.)]$/.test(expr)) expr = "1/(" + expr + ")";
-      render(); return;
-    }
-    if (key === "Ans") {
-      if (lastAns !== null) expr += lastAns;
-      render(); return;
-    }
     if (key === "±") {
-      // negate last number or wrap expression
       const m = expr.match(/(\d+\.?\d*)$/);
       if (m) {
         const num = m[1];
@@ -1337,20 +1278,23 @@ setInterval(loadWeather, 10 * 60 * 1000);
       }
       render(); return;
     }
+    if (key === "Ans") {
+      if (lastAns !== null) expr += lastAns;
+      render(); return;
+    }
     // operator / digit / paren input
     const last = expr.slice(-1);
     const isOp = "+-*/^%".includes(key);
     if (isOp) {
       if (expr === "" && key !== "-") return;
       if ("+-*/^".includes(key) && "+-*/^".includes(last)) {
-        expr = expr.slice(0, -1) + key; // replace trailing operator
+        expr = expr.slice(0, -1) + key;
       } else if (key === "%" && (last === ")" || /[\dπe]/.test(last))) {
         expr += key;
       } else if (key !== "%" && (expr !== "" || key === "-")) {
         expr += key;
       }
     } else if (key === ".") {
-      // prevent multiple dots in current number
       const tail = expr.match(/\d*\.?\d*$/)[0];
       if (tail.includes(".")) return;
       if (expr === "" || /[+\-*/^(]$/.test(expr)) expr += "0";
@@ -1367,17 +1311,15 @@ setInterval(loadWeather, 10 * 60 * 1000);
     render();
   }
 
+  // Commercial desk layout: utility row on top, then
+  // 7-8-9 / 4-5-6 / 1-2-3 / 0-.-=-+  (the classic "check & correct" pad)
   const KEYS = [
-    ["C", "⌫", "%", "(", ")"],
-    ["sin", "cos", "tan", "ln", "log"],
-    ["π", "e", "√", "x²", "1/x"],
-    ["7", "8", "9", "÷", "^"],
-    ["4", "5", "6", "×", "±"],
-    ["1", "2", "3", "−", "+"],
-    ["0", ".", "Ans", "="]
+    ["C", "⌫", "%", "±"],
+    ["7", "8", "9", "÷"],
+    ["4", "5", "6", "×"],
+    ["1", "2", "3", "−"],
+    ["0", ".", "=", "+"]
   ];
-  const MAP = { "×": "*", "÷": "/", "−": "-" };
-  const FN_KEYS = ["sin", "cos", "tan", "ln", "log", "√"];
 
   const grid = $("calc-grid");
   KEYS.forEach(row => row.forEach(k => {
@@ -1386,7 +1328,6 @@ setInterval(loadWeather, 10 * 60 * 1000);
     b.className = "calc-btn" +
       ("+-*/^".includes(inner) ? " op" : "") +
       (["C", "⌫", "%", "±"].includes(k) ? " util" : "") +
-      (FN_KEYS.includes(k) ? " fn" : "") +
       (k === "=" ? " eq" : "");
     b.textContent = k;
     b.setAttribute("aria-label", k === "⌫" ? "backspace" : k);
@@ -1401,16 +1342,15 @@ setInterval(loadWeather, 10 * 60 * 1000);
 (function () {
   const MIN = 60 * 1000;
   const state = {
-    mode: "timer",          // "timer" | "sw" | "pomo"
+    mode: "timer",
     running: false,
-    started: false,         // ever started (for status label)
+    started: false,
     iv: null,
-    endAt: 0,               // countdown wall-clock end (running)
-    remainingMs: 5 * MIN,   // countdown remaining (paused / preset)
-    duration: 5 * MIN,      // timer preset duration
-    swBase: 0, swStart: 0    // stopwatch elapsed base / start timestamp
+    endAt: 0,
+    remainingMs: 5 * MIN,
+    duration: 5 * MIN,
+    swBase: 0, swStart: 0
   };
-  // pomodoro session state
   const pomo = { workMs: 25 * MIN, shortMs: 5 * MIN, longMs: 15 * MIN,
                  workDone: 0, onBreak: false, longNext: false };
 
@@ -1493,7 +1433,6 @@ setInterval(loadWeather, 10 * 60 * 1000);
       beep();
       flashTitle();
       if (state.mode === "pomo") {
-        // advance session and auto-start next phase
         if (!pomo.onBreak) {
           pomo.workDone++;
           pomo.onBreak = true;
@@ -1556,7 +1495,6 @@ setInterval(loadWeather, 10 * 60 * 1000);
     update();
   }
 
-  // mode tabs
   document.querySelectorAll(".t-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       if (state.mode === tab.dataset.mode) return;
@@ -1631,7 +1569,6 @@ setInterval(loadWeather, 10 * 60 * 1000);
   }
 
   async function measurePing() {
-    // 3 small requests, average the best two
     const times = [];
     for (let i = 0; i < 3; i++) {
       try {
@@ -1698,7 +1635,7 @@ setInterval(loadWeather, 10 * 60 * 1000);
   btn.addEventListener("click", run);
 })();
 
-/* ================= Air quality (Open-Meteo Air Quality, no key) ================= */
+/* ================= Air quality — all cities at once ================= */
 const AQI_CITIES = [
   ["Lahad Datu", 5.2767, 118.3556],
   ["Kota Kinabalu", 5.9804, 116.0735],
@@ -1709,70 +1646,68 @@ const AQI_CITIES = [
   ["London", 51.5074, -0.1278],
   ["New York", 40.7128, -74.006]
 ];
-const aqiCache = {};
-let aqiCityIdx = 0;
+let aqiData = null;   // { t: timestamp, rows: [{name, aqi, band, color, pm25}] }
+let aqiLoading = false;
 
-function aqiBands(aqi) {
-  const bands = [
-    [0, 50, "Good", "#3fb950"], [51, 100, "Moderate", "#d29922"],
-    [101, 150, "USG", "#f0883e"], [151, 200, "Unhealthy", "#f85149"],
-    [201, 300, "Very Unhealthy", "#da3633"], [301, 500, "Hazardous", "#a371f7"]
-  ];
-  return bands.find(([lo, hi]) => aqi >= lo && aqi <= hi) || bands[bands.length - 1];
+function aqiBand(aqi) {
+  if (aqi <= 50) return ["Good", "#3fb950"];
+  if (aqi <= 100) return ["Moderate", "#d29922"];
+  if (aqi <= 150) return ["USG", "#f0883e"];
+  if (aqi <= 200) return ["Unhealthy", "#f85149"];
+  if (aqi <= 300) return ["Very Unhealthy", "#da3633"];
+  return ["Hazardous", "#a371f7"];
 }
 
-function renderAQI(cityName, c) {
-  const el = $("aqi-content");
-  const aqi = Math.round(c.us_aqi);
-  const b = aqiBands(aqi);
-  const pct = Math.min(100, Math.max(2, (aqi / 300) * 100));
-  el.innerHTML =
-    `<div class="aqi-main"><span class="aqi-num" style="color:${b[3]}">${aqi}</span>` +
-    `<span class="aqi-label" style="color:${b[3]}">US AQI · ${b[2]}</span></div>` +
-    `<div class="aqi-bar"><div style="width:${pct}%;background:${b[3]}"></div></div>` +
-    `<div class="aqi-meta">${esc(cityName)} · PM2.5 ${c.pm2_5 !== undefined ? c.pm2_5 : "—"} µg/m³` +
-    ` · PM10 ${c.pm10 !== undefined ? c.pm10 : "—"} µg/m³` +
-    (c.european_aqi !== undefined ? ` · EU ${Math.round(c.european_aqi)}` : "") + `</div>`;
+function renderAQI() {
+  const body = $("aqi-body");
+  if (!aqiData) return;
+  // worst-first ordering — most useful at a glance
+  const rows = aqiData.rows.slice().sort((a, b) => b.aqi - a.aqi);
+  const items = rows.map(r =>
+    `<li><span class="a-city">${esc(r.name)}<span class="a-sub">PM2.5 ${r.pm25 !== null ? r.pm25 : "—"} µg/m³</span></span>` +
+    `<span class="a-val" style="color:${r.color}">${r.aqi === null ? "—" : r.aqi} <span class="a-sub" style="font-weight:400">${r.band}</span></span></li>`
+  ).join("");
+  const ok = rows.filter(r => r.aqi !== null).length;
+  body.innerHTML = ok
+    ? `<ul class="aqi-list">${items}</ul>` +
+      `<div class="aqi-note">${ok}/${AQI_CITIES.length} cities reporting · US AQI · Open-Meteo</div>`
+    : `<div class="w-status err">All cities unavailable</div>` +
+      `<button class="w-retry" data-retry="aqi">↻ Retry</button>`;
 }
 
-async function loadAQI() {
-  const [name, lat, lon] = AQI_CITIES[aqiCityIdx];
-  const key = aqiCityIdx;
-  const el = $("aqi-content");
-  if (aqiCache[key]) { renderAQI(name, aqiCache[key]); return; }
-  el.innerHTML = `<div class="w-status">Loading ${esc(name)}…</div>`;
-  try {
+async function loadAQI(force) {
+  const body = $("aqi-body");
+  const fresh = aqiData && (Date.now() - aqiData.t < 10 * 60 * 1000);
+  if (fresh && !force) { renderAQI(); return; }
+  if (aqiLoading) return;
+  aqiLoading = true;
+  body.innerHTML = `<div class="w-status">Loading air quality…</div>`;
+
+  const results = await Promise.allSettled(AQI_CITIES.map(async ([name, lat, lon]) => {
     const j = await fetchJSON(
       `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
-      `&current=us_aqi,pm2_5,pm10,european_aqi`, 12000);
+      `&current=us_aqi,pm2_5`, 12000);
     const c = j && j.current;
     if (!c || c.us_aqi === undefined) throw new Error("bad response");
-    aqiCache[key] = c;
-    renderAQI(name, c);
-  } catch (e) {
-    el.innerHTML = `<div class="w-status err">Unavailable</div>` +
-      `<button class="w-retry" data-retry="aqi">↻ Retry</button>`;
+    const aqi = Math.round(c.us_aqi);
+    const [band, color] = aqiBand(aqi);
+    return { name, aqi, band, color, pm25: c.pm2_5 !== undefined ? c.pm2_5 : null };
+  }));
+
+  aqiLoading = false;
+  const rows = results.map((r, i) =>
+    r.status === "fulfilled" ? r.value : { name: AQI_CITIES[i][0], aqi: null, band: "—", color: "#8b98a9", pm25: null }
+  );
+  if (rows.every(r => r.aqi === null)) {
+    widgetError("aqi-body", new Error("all requests failed"), "aqi");
+    return;
   }
+  aqiData = { t: Date.now(), rows };
+  renderAQI();
 }
 loaders.aqi = loadAQI;
 
-// city selector wiring (runs once; safe before lazy load since select is static HTML)
-(function initAQISelect() {
-  const sel = $("aqi-city");
-  if (!sel) return;
-  AQI_CITIES.forEach(([name], i) => {
-    const o = document.createElement("option");
-    o.value = i; o.textContent = name;
-    sel.appendChild(o);
-  });
-  sel.addEventListener("change", () => {
-    aqiCityIdx = parseInt(sel.value, 10) || 0;
-    loadAQI();
-  });
-})();
-
 /* ================= Malaysia holidays (CalendarGlobe, no key, CORS-open) ================= */
-// National holidays + Sabah state holidays; observances/workdays excluded.
 async function fetchHolidays(year) {
   const j = await fetchJSON(`https://www.calendarglobe.com/api/v1/malaysia/${year}.json`, 12000);
   const arr = j && Array.isArray(j.holidays) ? j.holidays : [];
@@ -1787,14 +1722,14 @@ async function loadHolidays() {
   const body = $("hol-body");
   try {
     const year = new Date().getFullYear();
-    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: TZ }); // YYYY-MM-DD
+    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
 
     let list = [];
     for (const yr of [year, year + 1]) {
       try {
         const all = await fetchHolidays(yr);
         const upcoming = all.filter(h => h.date >= todayStr);
-        if (upcoming.length) { list = upcoming.slice(0, 3); break; }
+        if (upcoming.length) { list = upcoming.slice(0, 4); break; }
       } catch (e) { /* try next year */ }
     }
     if (!list.length) throw new Error("no holidays");
@@ -1809,26 +1744,21 @@ async function loadHolidays() {
         `<span class="h-when">${dateStr} · ${when}</span></li>`;
     }).join("");
     body.innerHTML = `<ul class="hol-list">${items}</ul>` +
-      `<div class="aqi-meta" style="margin-top:0.5rem">Sabah scope · <a href="https://www.calendarglobe.com/" target="_blank" rel="noopener" style="color:#58a6ff">calendarglobe.com</a></div>`;
+      `<div class="fx-meta">Sabah scope · <a href="https://www.calendarglobe.com/" target="_blank" rel="noopener" style="color:#58a6ff">calendarglobe.com</a></div>`;
   } catch (e) {
     widgetError("hol-body", e, "hol");
   }
 }
 loaders.hol = loadHolidays;
 
-/* ================= Currency converter (open.er-api.com, MYR base, no key) ================= */
-const FX_CURRENCIES = ["USD", "MYR", "EUR", "GBP", "CNY", "CHF", "IDR", "CAD", "AUD", "JPY", "KRW"];
-let fxRates = null; // {CODE: units per 1 MYR}
-
-function rateOf(code) {
-  if (code === "MYR") return 1;
-  const r = fxRates && fxRates[code];
-  return (typeof r === "number" && isFinite(r) && r > 0) ? r : null;
-}
+/* ================= Currency converter — MYR → all ================= */
+const FX_TARGETS = ["USD", "EUR", "GBP", "CNY", "JPY", "KRW", "CHF", "AUD", "CAD", "IDR"];
+let fxRates = null;
 
 function fmtAmount(v) {
   const a = Math.abs(v);
-  if (a >= 100000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (a >= 1000000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (a >= 100000) return v.toLocaleString("en-US", { maximumFractionDigits: 1 });
   if (a >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
   if (a >= 1) return v.toLocaleString("en-US", { maximumFractionDigits: 4 });
   if (a === 0) return "0";
@@ -1836,18 +1766,20 @@ function fmtAmount(v) {
 }
 
 function updateFX() {
-  const amtEl = $("fx-amt"), fromEl = $("fx-from"), toEl = $("fx-to"), outEl = $("fx-out");
-  if (!amtEl || !fromEl || !toEl || !outEl || !fxRates) return;
+  const amtEl = $("fx-amt"), listEl = $("fx-list");
+  if (!amtEl || !listEl || !fxRates) return;
   const amt = parseFloat(amtEl.value);
-  const from = fromEl.value, to = toEl.value;
-  const rFrom = rateOf(from), rTo = rateOf(to);
-  if (isNaN(amt) || amt < 0 || rFrom === null || rTo === null) {
-    outEl.innerHTML = `<span class="muted">—</span>`;
+  if (isNaN(amt) || amt < 0) {
+    listEl.innerHTML = FX_TARGETS.map(c =>
+      `<li><span class="f-code">${c}</span><span class="f-val muted">—</span></li>`).join("");
     return;
   }
-  const result = amt * rTo / rFrom;
-  const code = to === "MYR" ? "RM" : to;
-  outEl.innerHTML = `${esc(fmtAmount(result))} <small>${code}</small>`;
+  listEl.innerHTML = FX_TARGETS.map(c => {
+    const r = fxRates[c];
+    const val = (typeof r === "number" && isFinite(r) && r > 0) ? amt * r : null;
+    return `<li><span class="f-code">${c}</span>` +
+      `<span class="f-val">${val === null ? "—" : esc(fmtAmount(val))}</span></li>`;
+  }).join("");
 }
 
 async function loadFX() {
@@ -1856,27 +1788,14 @@ async function loadFX() {
     const j = await fetchJSON("https://open.er-api.com/v6/latest/MYR", 12000);
     if (!j || j.result !== "success" || !j.rates) throw new Error("bad response");
     fxRates = j.rates;
-
-    // keep only supported codes
-    const opts = FX_CURRENCIES.map(c =>
-      `<option value="${c}">${c === "MYR" ? "MYR (RM)" : c}</option>`).join("");
     body.innerHTML =
       `<div class="fx-conv">` +
-      `<input class="fx-amt" id="fx-amt" type="number" inputmode="decimal" min="0" step="any" value="100" aria-label="Amount">` +
-      `<div class="fx-row">` +
-      `<select class="fx-sel" id="fx-from" aria-label="From currency">${opts}</select>` +
-      `<span class="fx-arrow">→</span>` +
-      `<select class="fx-sel" id="fx-to" aria-label="To currency">${opts}</select>` +
-      `</div>` +
-      `<div class="fx-out" id="fx-out"></div>` +
-      `<div class="fx-meta">1 MYR base · mid-market · open.er-api.com</div>` +
+      `<input class="fx-amt" id="fx-amt" type="number" inputmode="decimal" min="0" step="any" value="100" aria-label="Amount in MYR">` +
+      `<div class="fx-base">MYR (RM) →</div>` +
+      `<ul class="fx-list" id="fx-list"></ul>` +
+      `<div class="fx-meta">Mid-market rates · 1 MYR base · open.er-api.com</div>` +
       `</div>`;
-
-    $("fx-from").value = "USD";
-    $("fx-to").value = "MYR";
     $("fx-amt").addEventListener("input", updateFX);
-    $("fx-from").addEventListener("change", updateFX);
-    $("fx-to").addEventListener("change", updateFX);
     updateFX();
   } catch (e) {
     widgetError("fx-body", e, "fx");
@@ -1884,24 +1803,38 @@ async function loadFX() {
 }
 loaders.fx = loadFX;
 
-/* ================= Lazy-load data widgets on scroll into view ================= */
+/* ================= Lazy-load data widgets when their panel opens ================= */
 (function () {
-  const targets = document.querySelectorAll(".widget[data-load]");
-  if (!("IntersectionObserver" in window)) {
-    // fallback: load all immediately
-    ["aqi", "hol", "fx"].forEach(k => loaders[k] && loaders[k]());
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
+  const loaded = {};
+  // Trigger loads when a data widget's panel becomes visible.
+  // The .pw elements are display:none until activated, so we hook panel activation
+  // via a MutationObserver-free approach: poll-free — we patch setActive indirectly
+  // by observing class changes on .pw elements.
+  const io = ("IntersectionObserver" in window) ? new IntersectionObserver((entries) => {
     entries.forEach(en => {
       if (!en.isIntersecting) return;
-      const key = en.target.dataset.load;
       io.unobserve(en.target);
-      if (key === "speed") return; // speed test is user-initiated
-      if (loaders[key]) loaders[key]();
+      const key = en.target.dataset.load;
+      if (key === "speed") return; // user-initiated
+      if (loaders[key] && !loaded[key]) { loaded[key] = true; loaders[key](); }
     });
-  }, { rootMargin: "200px" });
-  targets.forEach(t => io.observe(t));
+  }, { rootMargin: "100px" }) : null;
+
+  document.querySelectorAll("[data-load]").forEach(el => {
+    if (io) io.observe(el);
+    else if (el.dataset.load !== "speed" && loaders[el.dataset.load]) loaders[el.dataset.load]();
+  });
+
+  // Also trigger immediately when a tab opens (covers IO edge cases)
+  document.getElementById("dock").addEventListener("click", (e) => {
+    const btn = e.target.closest(".dock-btn");
+    if (!btn) return;
+    const pw = document.querySelector(`.pw[data-widget="${btn.dataset.widget}"]`);
+    if (pw && pw.dataset.load && pw.dataset.load !== "speed" && loaders[pw.dataset.load] && !loaded[pw.dataset.load]) {
+      loaded[pw.dataset.load] = true;
+      loaders[pw.dataset.load]();
+    }
+  });
 })();
 </script>
 
