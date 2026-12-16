@@ -86,6 +86,31 @@
     margin-bottom: 0.2rem;
   }
 
+  .name-link {
+    color: inherit;
+    text-decoration: none;
+    position: relative;
+    transition: color 0.15s ease;
+    cursor: pointer;
+  }
+
+  .name-link:hover { color: #58a6ff; }
+
+  .name-link::after {
+    content: " ↗";
+    font-size: 0.75em;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .name-link:hover::after { opacity: 1; }
+
+  .name-link:focus-visible {
+    outline: 2px solid #58a6ff;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
   .sub {
     font-size: 0.85rem;
     color: #8b98a9;
@@ -129,64 +154,105 @@
   .weather .temp { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .weather .meta { color: #8b98a9; font-size: 0.8rem; line-height: 1.35; }
 
-  .btn {
-    display: inline-block;
-    padding: 0.9rem 2.2rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #238636, #2ea043);
-    box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(46, 160, 67, 0.55);
-  }
-
-  .btn:active { transform: translateY(0); }
-
   /* ---------- Secondary link buttons ---------- */
   .links {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
-    justify-content: center;
     margin-top: 1.1rem;
   }
 
   .link-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.45rem;
-    padding: 0.55rem 0.95rem;
-    font-size: 0.85rem;
+    width: 100%;
+    padding: 0.6rem 0.5rem;
+    font-size: 0.82rem;
     font-weight: 500;
     color: #c9d4e0;
     text-decoration: none;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.05);
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease,
+                transform 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .link-btn .emoji { font-size: 1rem; line-height: 1; }
-  .link-btn .domain { font-size: 0.68rem; color: #6b7a8d; }
+  .link-btn .emoji { font-size: 1rem; line-height: 1; flex-shrink: 0; }
+  .link-btn .domain { font-size: 0.65rem; color: #6b7a8d; }
 
   .link-btn:hover {
     border-color: rgba(88, 166, 255, 0.55);
     background: rgba(88, 166, 255, 0.1);
     color: #fff;
     transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(88, 166, 255, 0.15);
   }
+
+  .link-btn:active { transform: translateY(0) scale(0.98); }
 
   .link-btn:focus-visible {
     outline: 2px solid #58a6ff;
     outline-offset: 2px;
   }
+
+  /* ---------- Google search widget ---------- */
+  .gsearch {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .gsearch input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.95rem;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease,
+                box-shadow 0.15s ease;
+  }
+
+  .gsearch input::placeholder { color: #6b7a8d; }
+
+  .gsearch input:focus {
+    border-color: #58a6ff;
+    background: rgba(88, 166, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+  }
+
+  .gsearch button {
+    flex-shrink: 0;
+    padding: 0.6rem 1.05rem;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #4285f4, #34a853);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .gsearch button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(66, 133, 244, 0.35);
+    filter: brightness(1.08);
+  }
+
+  .gsearch button:active { transform: translateY(0) scale(0.97); }
+  .gsearch button:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 
   .foot {
     margin-top: 1.4rem;
@@ -202,7 +268,7 @@
 
 <div class="card">
   <div class="avatar"><img src="avatar.png" alt="ureachcomputerldu"></div>
-  <h1>@ureachcomputerldu</h1>
+  <h1><a class="name-link" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener" title="github.com/ureachcomputerldu">@ureachcomputerldu</a></h1>
   <div class="sub">Lahad Datu, Sabah &middot; GMT+8</div>
 
   <div class="clock"><span id="time">--:--:--</span> <small id="ampm"></small></div>
@@ -216,20 +282,17 @@
     </span>
   </div>
 
-  <a class="btn" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener">
-    Visit my GitHub
-  </a>
-
   <div class="links">
     <a class="link-btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
-      <span class="emoji">💬</span> WhatsApp <span class="domain">web.whatsapp.com</span>
+      <span class="emoji">💬</span> WhatsApp
     </a>
     <a class="link-btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" rel="noopener">
-      <span class="emoji">✉️</span> Gmail <span class="domain">mail.google.com</span>
+      <span class="emoji">✉️</span> Gmail
     </a>
-    <a class="link-btn" href="https://www.google.com/" target="_blank" rel="noopener">
-      <span class="emoji">🔍</span> Google <span class="domain">google.com</span>
-    </a>
+    <form class="gsearch" action="https://www.google.com/search" method="get" target="_blank">
+      <input type="search" name="q" placeholder="Search Google…" aria-label="Search Google" autocomplete="off" enterkeyhint="search" required>
+      <button type="submit" aria-label="Search">🔍</button>
+    </form>
   </div>
 
   <div class="foot">Live clock &middot; Live weather via Open-Meteo</div>
