@@ -149,6 +149,45 @@
 
   .btn:active { transform: translateY(0); }
 
+  /* ---------- Secondary link buttons ---------- */
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-top: 1.1rem;
+  }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #c9d4e0;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+
+  .link-btn .emoji { font-size: 1rem; line-height: 1; }
+  .link-btn .domain { font-size: 0.68rem; color: #6b7a8d; }
+
+  .link-btn:hover {
+    border-color: rgba(88, 166, 255, 0.55);
+    background: rgba(88, 166, 255, 0.1);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .link-btn:focus-visible {
+    outline: 2px solid #58a6ff;
+    outline-offset: 2px;
+  }
+
   .foot {
     margin-top: 1.4rem;
     font-size: 0.72rem;
@@ -180,6 +219,18 @@
   <a class="btn" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener">
     Visit my GitHub
   </a>
+
+  <div class="links">
+    <a class="link-btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
+      <span class="emoji">💬</span> WhatsApp <span class="domain">web.whatsapp.com</span>
+    </a>
+    <a class="link-btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" rel="noopener">
+      <span class="emoji">✉️</span> Gmail <span class="domain">mail.google.com</span>
+    </a>
+    <a class="link-btn" href="https://www.google.com/" target="_blank" rel="noopener">
+      <span class="emoji">🔍</span> Google <span class="domain">google.com</span>
+    </a>
+  </div>
 
   <div class="foot">Live clock &middot; Live weather via Open-Meteo</div>
 </div>
