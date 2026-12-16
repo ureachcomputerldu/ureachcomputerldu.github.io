@@ -8,17 +8,14 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1a2980);
+  /* ---------- Dynamic background layers ---------- */
+  #bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1a2980, #11998e, #0f2027);
     background-size: 400% 400%;
-    animation: drift 18s ease infinite;
-    color: #e6edf3;
-    padding: 1.5rem;
+    animation: drift 22s ease infinite, hue 36s linear infinite alternate;
   }
 
   @keyframes drift {
@@ -27,10 +24,35 @@
     100% { background-position: 0% 50%; }
   }
 
+  @keyframes hue {
+    from { filter: hue-rotate(0deg)   saturate(1); }
+    to   { filter: hue-rotate(55deg)  saturate(1.25); }
+  }
+
+  #fx {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #e6edf3;
+    padding: 1.5rem;
+  }
+
+  /* ---------- Card ---------- */
   .card {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 420px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(10, 16, 26, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 20px;
     padding: 2.5rem 2rem;
@@ -136,6 +158,9 @@
 </head>
 <body>
 
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+
 <div class="card">
   <div class="avatar"><img src="avatar.png" alt="ureachcomputerldu"></div>
   <h1>@ureachcomputerldu</h1>
@@ -160,9 +185,152 @@
 </div>
 
 <script>
+/* ================= Particle engine (aurora glitter snowfall) ================= */
+(function () {
+  const canvas = document.getElementById("fx");
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) return; // static gradient only
+
+  let W, H, dpr;
+  let flakes = [];
+  let bursts = [];
+  const mouse = { x: -9999, y: -9999, active: false };
+  const REPPEL_R = 130;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5); // cap for perf
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seed();
+  }
+
+  function makeFlake(anyY) {
+    return {
+      x: Math.random() * W,
+      y: anyY ? Math.random() * H : -10 - Math.random() * 40,
+      r: 0.8 + Math.random() * 2.2,
+      vy: 0.25 + Math.random() * 0.7,          // fall speed
+      sway: Math.random() * Math.PI * 2,       // sway phase
+      swayAmp: 0.4 + Math.random() * 0.9,
+      swaySpd: 0.008 + Math.random() * 0.02,
+      tw: Math.random() * Math.PI * 2,         // twinkle phase
+      twSpd: 0.02 + Math.random() * 0.05,
+      baseA: 0.35 + Math.random() * 0.5,
+      hue: Math.random() * 360,
+      boost: 0                                // mouse interaction glow
+    };
+  }
+
+  function seed() {
+    const count = Math.min(160, Math.floor((W * H) / 12000));
+    flakes = Array.from({ length: count }, () => makeFlake(true));
+  }
+
+  function spawnBurst(x, y) {
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1 + Math.random() * 3.5;
+      bursts.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 0.6,
+        r: 1 + Math.random() * 2,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.02,
+        hue: Math.random() * 360
+      });
+    }
+    if (bursts.length > 400) bursts.splice(0, bursts.length - 400);
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    const t = performance.now() * 0.001;
+
+    // --- ambient flakes ---
+    for (const f of flakes) {
+      f.sway += f.swaySpd;
+      f.tw += f.twSpd;
+      f.y += f.vy;
+      f.x += Math.sin(f.sway) * f.swayAmp * 0.35;
+
+      // mouse repel + glow
+      let boost = 0;
+      if (mouse.active) {
+        const dx = f.x - mouse.x, dy = f.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < REPPEL_R * REPPEL_R) {
+          const d = Math.sqrt(d2) || 1;
+          const force = (1 - d / REPPEL_R) * 0.9;
+          f.x += (dx / d) * force;
+          f.y += (dy / d) * force;
+          boost = force;
+        }
+      }
+      f.boost += (boost - f.boost) * 0.15; // smooth
+
+      if (f.y > H + 12) { Object.assign(f, makeFlake(false)); continue; }
+      if (f.x < -12) f.x = W + 12; else if (f.x > W + 12) f.x = -12;
+
+      const alpha = Math.min(1, f.baseA * (0.55 + 0.45 * Math.sin(f.tw)) + f.boost * 0.6);
+      const size = f.r * (1 + f.boost * 0.9);
+      const hue = (f.hue + t * 6) % 360; // slow aurora hue drift
+
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${hue}, 85%, ${72 + f.boost * 18}%, ${alpha})`;
+      ctx.arc(f.x, f.y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- tap bursts ---
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx; b.y += b.vy;
+      b.vy += 0.045;                 // gravity
+      b.vx *= 0.985;                 // drag
+      b.life -= b.decay;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${(b.hue + t * 10) % 360}, 90%, 75%, ${b.life * 0.9})`;
+      ctx.arc(b.x, b.y, b.r * b.life + 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // --- loop with visibility pause ---
+  let rafId = null;
+  function loop() { frame(); rafId = requestAnimationFrame(loop); }
+  function start() { if (!rafId) rafId = requestAnimationFrame(loop); }
+  function stop() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+
+  document.addEventListener("visibilitychange", () => {
+    document.hidden ? stop() : start();
+  });
+
+  // --- input ---
+  window.addEventListener("pointermove", (e) => {
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+  }, { passive: true });
+  window.addEventListener("pointerleave", () => { mouse.active = false; });
+  window.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button, .card")) return; // don't burst on UI
+    spawnBurst(e.clientX, e.clientY);
+  }, { passive: true });
+  window.addEventListener("resize", resize);
+
+  resize();
+  start();
+})();
+
+/* ================= Clock ================= */
 const TZ = "Asia/Kuching"; // Malaysia/Sabah = UTC+8, no DST
 
-/* ---------- Clock ---------- */
 function tick() {
   const now = new Date();
   const time = now.toLocaleTimeString("en-GB", {
@@ -180,8 +348,7 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-/* ---------- Weather (Open-Meteo, no API key) ---------- */
-// Lahad Datu, Sabah
+/* ================= Weather (Open-Meteo, no API key) ================= */
 const LAT = 5.2767, LON = 118.3556;
 const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
   `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
