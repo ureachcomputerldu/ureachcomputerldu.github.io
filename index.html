@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ureachcomputerldu</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1a2980);
+    background-size: 400% 400%;
+    animation: drift 18s ease infinite;
+    color: #e6edf3;
+    padding: 1.5rem;
+  }
+
+  @keyframes drift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    margin: 0 auto 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #58a6ff, #2ea043);
+    box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.15);
+    user-select: none;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    margin-bottom: 0.2rem;
+  }
+
+  .sub {
+    font-size: 0.85rem;
+    color: #8b98a9;
+    margin-bottom: 1.6rem;
+  }
+
+  .clock {
+    font-size: 3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    margin-bottom: 0.15rem;
+  }
+
+  .clock small {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #8b98a9;
+    letter-spacing: 0;
+  }
+
+  .date {
+    font-size: 0.9rem;
+    color: #aeb9c6;
+    margin-bottom: 1.4rem;
+  }
+
+  .weather {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.6rem;
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 14px;
+    font-size: 0.92rem;
+  }
+
+  .weather .icon { font-size: 2rem; line-height: 1; }
+  .weather .temp { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .weather .meta { color: #8b98a9; font-size: 0.8rem; line-height: 1.35; }
+
+  .btn {
+    display: inline-block;
+    padding: 0.9rem 2.2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #238636, #2ea043);
+    box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(46, 160, 67, 0.55);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .foot {
+    margin-top: 1.4rem;
+    font-size: 0.72rem;
+    color: #5b6b7d;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="avatar">U</div>
+  <h1>@ureachcomputerldu</h1>
+  <div class="sub">Lahad Datu, Sabah &middot; GMT+8</div>
+
+  <div class="clock"><span id="time">--:--:--</span> <small id="ampm"></small></div>
+  <div class="date" id="date"></div>
+
+  <div class="weather" id="weather">
+    <span class="icon">&#9728;&#65039;</span>
+    <span>
+      <span class="temp" id="w-temp">--&deg;C</span><br>
+      <span class="meta" id="w-meta">Lahad Datu &middot; loading&hellip;</span>
+    </span>
+  </div>
+
+  <a class="btn" href="https://github.com/ureachcomputerldu" target="_blank" rel="noopener">
+    Visit my GitHub
+  </a>
+
+  <div class="foot">Live clock &middot; Live weather via Open-Meteo</div>
+</div>
+
+<script>
+const TZ = "Asia/Kuching"; // Malaysia/Sabah = UTC+8, no DST
+
+/* ---------- Clock ---------- */
+function tick() {
+  const now = new Date();
+  const time = now.toLocaleTimeString("en-GB", {
+    timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  });
+  const ampm = now.toLocaleTimeString("en-US", {
+    timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
+  }).split(" ")[1] || "";
+  document.getElementById("time").textContent = time;
+  document.getElementById("ampm").textContent = ampm;
+  document.getElementById("date").textContent = now.toLocaleDateString("en-MY", {
+    timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+}
+tick();
+setInterval(tick, 1000);
+
+/* ---------- Weather (Open-Meteo, no API key) ---------- */
+// Lahad Datu, Sabah
+const LAT = 5.2767, LON = 118.3556;
+const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+  `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+  `&timezone=Asia%2FKuching`;
+
+const WMO = {
+  0: ["Clear sky", "☀️"], 1: ["Mainly clear", "🌤️"], 2: ["Partly cloudy", "⛅"],
+  3: ["Overcast", "☁️"], 45: ["Fog", "🌫️"], 48: ["Rime fog", "🌫️"],
+  51: ["Light drizzle", "🌦️"], 53: ["Drizzle", "🌦️"], 55: ["Heavy drizzle", "🌧️"],
+  56: ["Freezing drizzle", "🌧️"], 57: ["Freezing drizzle", "🌧️"],
+  61: ["Light rain", "🌦️"], 63: ["Rain", "🌧️"], 65: ["Heavy rain", "🌧️"],
+  66: ["Freezing rain", "🌧️"], 67: ["Freezing rain", "🌧️"],
+  71: ["Light snow", "🌨️"], 73: ["Snow", "🌨️"], 75: ["Heavy snow", "❄️"],
+  77: ["Snow grains", "🌨️"], 80: ["Light showers", "🌦️"], 81: ["Showers", "🌧️"],
+  82: ["Violent showers", "⛈️"], 85: ["Snow showers", "🌨️"], 86: ["Snow showers", "🌨️"],
+  95: ["Thunderstorm", "⛈️"], 96: ["Storm + hail", "⛈️"], 99: ["Storm + hail", "⛈️"]
+};
+
+async function loadWeather() {
+  const iconEl = document.querySelector("#weather .icon");
+  const tempEl = document.getElementById("w-temp");
+  const metaEl = document.getElementById("w-meta");
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const j = await res.json();
+    const c = j.current;
+    const [label, icon] = WMO[c.weather_code] || ["—", "🌡️"];
+    iconEl.textContent = icon;
+    tempEl.innerHTML = Math.round(c.temperature_2m) + "°C";
+    metaEl.textContent = `${label} · feels ${Math.round(c.apparent_temperature)}°C · ` +
+      `${c.relative_humidity_2m}% · ${Math.round(c.wind_speed_10m)} km/h`;
+  } catch (e) {
+    iconEl.textContent = "📡";
+    tempEl.textContent = "--°C";
+    metaEl.textContent = "Weather unavailable";
+  }
+}
+loadWeather();
+setInterval(loadWeather, 10 * 60 * 1000); // refresh every 10 min
+</script>
+
+</body>
+</html>
