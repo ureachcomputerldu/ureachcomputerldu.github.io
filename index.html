@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="ureachcomputerldu — clock, weather and a set of handy widgets: calculator, timer, speed test, air quality, holidays and currency converter.">
+<meta name="description" content="ureachcomputerldu — clock, weather and a set of handy widgets: calculator, timer, speed test, air quality, calendar and currency converter.">
 <title>ureachcomputerldu</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
@@ -54,7 +54,7 @@
     gap: 1.25rem;
     flex-wrap: wrap;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1240px;
   }
 
   /* ---------- Hero card ---------- */
@@ -338,6 +338,8 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
+
+  .panel.wide { width: min(620px, 94vw); }
 
   .panel.open {
     display: block;
@@ -637,21 +639,39 @@
   .aqi-list .a-sub { display: block; font-size: 0.72rem; color: #8b98a9; font-weight: 400; }
   .aqi-note { font-size: 0.72rem; color: #8b98a9; margin-top: 0.6rem; }
 
-  /* ---------- Holidays ---------- */
-  .hol-list { list-style: none; }
-  .hol-list li {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.45rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 0.88rem;
+  /* ---------- Calendar (Schedule-X, lazy-loaded) ---------- */
+  .cal-wrap {
+    width: 100%;
+    height: 580px;
+    border-radius: 12px;
+    overflow: hidden;
+    --sx-color-primary: #58a6ff;
+    --sx-color-on-primary: #0a101a;
+    --sx-color-primary-container: #1c2f4a;
+    --sx-color-on-primary-container: #bcd7ff;
+    --sx-color-secondary: #8b98a9;
+    --sx-color-on-secondary: #0a101a;
+    --sx-color-secondary-container: #1a2330;
+    --sx-color-on-secondary-container: #c9d4e0;
+    --sx-color-surface: #0d1520;
+    --sx-color-surface-dim: #0a101a;
+    --sx-color-surface-bright: #16202e;
+    --sx-color-on-surface: #e6edf3;
+    --sx-color-surface-container: #111a29;
+    --sx-color-surface-container-low: #0e1622;
+    --sx-color-surface-container-high: #182334;
+    --sx-color-background: #0d1520;
+    --sx-color-on-background: #e6edf3;
+    --sx-color-outline: #3a4a5f;
+    --sx-color-outline-variant: #26313f;
+    --sx-color-shadow: #000000;
+    --sx-color-surface-tint: #58a6ff;
   }
-  .hol-list li:last-child { border-bottom: none; padding-bottom: 0; }
-  .hol-list .h-name { color: #e6edf3; }
-  .hol-list .h-when { color: #8b98a9; font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .hol-list li.next .h-name { font-weight: 700; color: #79c0ff; }
+  .cal-wrap .sx__calendar {
+    background: transparent;
+    color: #e6edf3;
+    font-family: inherit;
+  }
 
   /* ---------- Forex converter ---------- */
   .fx-conv { display: flex; flex-direction: column; gap: 0.55rem; }
@@ -751,7 +771,7 @@
       <button class="dock-btn" data-widget="timer" role="tab" aria-selected="false"><span class="emoji">⏱️</span> Timer</button>
       <button class="dock-btn" data-widget="speed" role="tab" aria-selected="false"><span class="emoji">🚀</span> Speed</button>
       <button class="dock-btn" data-widget="aqi" role="tab" aria-selected="false"><span class="emoji">😷</span> Air</button>
-      <button class="dock-btn" data-widget="hol" role="tab" aria-selected="false"><span class="emoji">🎉</span> Holidays</button>
+      <button class="dock-btn" data-widget="cal" role="tab" aria-selected="false"><span class="emoji">📅</span> Calendar</button>
       <button class="dock-btn" data-widget="fx" role="tab" aria-selected="false"><span class="emoji">💱</span> Forex</button>
     </div>
   </div>
@@ -806,9 +826,9 @@
       <div id="aqi-body"><div class="w-status">Loading…</div></div>
     </div>
 
-    <!-- Malaysia holidays -->
-    <div class="pw" data-widget="hol" data-load="hol">
-      <div id="hol-body"><div class="w-status">Loading…</div></div>
+    <!-- Malaysia public-holiday calendar -->
+    <div class="pw" data-widget="cal" data-load="cal">
+      <div id="cal-body"><div class="w-status">Loading calendar…</div></div>
     </div>
 
     <!-- Currency converter -->
@@ -855,7 +875,7 @@ document.addEventListener("click", (e) => {
   const titleEl = $("panel-title");
   const TITLES = {
     calc: "Calculator", timer: "Timer", speed: "Speed Test",
-    aqi: "Air Quality", hol: "Holidays", fx: "Currency Converter"
+    aqi: "Air Quality", cal: "Calendar", fx: "Currency Converter"
   };
   let active = null;
 
@@ -870,6 +890,7 @@ document.addEventListener("click", (e) => {
       p.classList.toggle("active", p.dataset.widget === key);
     });
     titleEl.textContent = TITLES[key] || "Widget";
+    panel.classList.toggle("wide", key === "cal");
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
   }
@@ -1645,14 +1666,16 @@ setInterval(loadWeather, 10 * 60 * 1000);
 const AQI_CITIES = [
   ["Lahad Datu", 5.2767, 118.3556],
   ["Kota Kinabalu", 5.9804, 116.0735],
-  ["Kuching", 1.5533, 110.3592],
+  ["Sandakan", 5.8401, 118.1179],
+  ["Kuching", 1.5658, 110.3453],
   ["Kuala Lumpur", 3.139, 101.6869],
-  ["Singapore", 1.3521, 103.8198],
-  ["Tokyo", 35.6762, 139.6503],
-  ["London", 51.5074, -0.1278],
-  ["New York", 40.7128, -74.006]
+  ["George Town", 5.4141, 100.3288],
+  ["Malacca City", 2.1896, 102.2501],
+  ["Ipoh", 4.5975, 101.0901],
+  ["Johor Bahru", 1.4927, 103.7414],
+  ["Kuala Terengganu", 5.3285, 103.1407]
 ];
-let aqiData = null;   // { t: timestamp, rows: [{name, aqi, band, color, pm25}] }
+let aqiData = null;   // { t: timestamp, rows: [{name, aqi, band, color, pm25, pm10}] }
 let aqiLoading = false;
 
 function aqiBand(aqi) {
@@ -1667,12 +1690,12 @@ function aqiBand(aqi) {
 function renderAQI() {
   const body = $("aqi-body");
   if (!aqiData) return;
-  // worst-first ordering — most useful at a glance
-  const rows = aqiData.rows.slice().sort((a, b) => b.aqi - a.aqi);
-  const items = rows.map(r =>
-    `<li><span class="a-city">${esc(r.name)}<span class="a-sub">PM2.5 ${r.pm25 !== null ? r.pm25 : "—"} µg/m³</span></span>` +
-    `<span class="a-val" style="color:${r.color}">${r.aqi === null ? "—" : r.aqi} <span class="a-sub" style="font-weight:400">${r.band}</span></span></li>`
-  ).join("");
+  const rows = aqiData.rows; // fixed city order — no sorting
+  const items = rows.map(r => {
+    const sub = `PM2.5 ${r.pm25 !== null ? r.pm25 : "—"} · PM10 ${r.pm10 !== null ? r.pm10 : "—"} µg/m³`;
+    return `<li><span class="a-city">${esc(r.name)}<span class="a-sub">${sub}</span></span>` +
+      `<span class="a-val" style="color:${r.color}">${r.aqi === null ? "—" : r.aqi} <span class="a-sub" style="font-weight:400">${r.band}</span></span></li>`;
+  }).join("");
   const ok = rows.filter(r => r.aqi !== null).length;
   body.innerHTML = ok
     ? `<ul class="aqi-list">${items}</ul>` +
@@ -1692,17 +1715,19 @@ async function loadAQI(force) {
   const results = await Promise.allSettled(AQI_CITIES.map(async ([name, lat, lon]) => {
     const j = await fetchJSON(
       `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
-      `&current=us_aqi,pm2_5`, 12000);
+      `&current=us_aqi,pm2_5,pm10`, 12000);
     const c = j && j.current;
     if (!c || c.us_aqi === undefined) throw new Error("bad response");
     const aqi = Math.round(c.us_aqi);
     const [band, color] = aqiBand(aqi);
-    return { name, aqi, band, color, pm25: c.pm2_5 !== undefined ? c.pm2_5 : null };
+    return { name, aqi, band, color,
+      pm25: c.pm2_5 !== undefined ? c.pm2_5 : null,
+      pm10: c.pm10 !== undefined ? c.pm10 : null };
   }));
 
   aqiLoading = false;
   const rows = results.map((r, i) =>
-    r.status === "fulfilled" ? r.value : { name: AQI_CITIES[i][0], aqi: null, band: "—", color: "#8b98a9", pm25: null }
+    r.status === "fulfilled" ? r.value : { name: AQI_CITIES[i][0], aqi: null, band: "—", color: "#8b98a9", pm25: null, pm10: null }
   );
   if (rows.every(r => r.aqi === null)) {
     widgetError("aqi-body", new Error("all requests failed"), "aqi");
@@ -1713,49 +1738,70 @@ async function loadAQI(force) {
 }
 loaders.aqi = loadAQI;
 
-/* ================= Malaysia holidays (CalendarGlobe, no key, CORS-open) ================= */
-async function fetchHolidays(year) {
-  const j = await fetchJSON(`https://www.calendarglobe.com/api/v1/malaysia/${year}.json`, 12000);
-  const arr = j && Array.isArray(j.holidays) ? j.holidays : [];
-  return arr
-    .filter(h => h && h.date && h.type !== "observance" && h.type !== "workday" &&
-      (!Array.isArray(h.regions) || h.regions.some(r => /sabah/i.test(r))))
-    .map(h => ({ date: h.date, name: h.name || "Holiday" }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+/* ================= Calendar — Schedule-X (FOSS/MIT) + MyCal API ================= */
+let sxPromise = null;
+function ensureSX() {
+  if (sxPromise) return sxPromise;
+  sxPromise = (async () => {
+    await import("https://cdn.jsdelivr.net/npm/temporal-polyfill@0.2.5/global/+esm");
+    if (!document.getElementById("sx-theme")) {
+      const l = document.createElement("link");
+      l.id = "sx-theme";
+      l.rel = "stylesheet";
+      l.href = "https://cdn.jsdelivr.net/npm/@schedule-x/theme-default@4.9.2/dist/index.css";
+      document.head.appendChild(l);
+    }
+    return import("https://cdn.jsdelivr.net/npm/@schedule-x/calendar@4.9.2/+esm");
+  })();
+  sxPromise.catch(() => { sxPromise = null; }); // allow retry after CDN failure
+  return sxPromise;
 }
 
-async function loadHolidays() {
-  const body = $("hol-body");
+async function fetchMYEvents() {
+  const yr = new Date().getFullYear();
+  const out = [];
+  for (const y of [yr, yr + 1]) {
+    const j = await fetchJSON(
+      `https://mycal-api.huijun00100101.workers.dev/v1/holidays?year=${y}&state=sabah`, 12000);
+    const arr = j && Array.isArray(j.data) ? j.data : [];
+    arr.forEach((h, i) => {
+      if (!h || !h.date || h.isPublicHoliday !== true) return;
+      const name = (h.name && h.name.en) || (h.name && h.name.ms) || "Holiday";
+      const start = Temporal.PlainDate.from(h.date);
+      out.push({ id: `${y}-${i}`, title: name, start, end: start.add({ days: 1 }) });
+    });
+  }
+  return out;
+}
+
+let calInstance = null;
+let calLoading = false;
+async function loadCalendar(force) {
+  const body = $("cal-body");
+  if (calInstance && !force) return;
+  if (calLoading) return;
+  calLoading = true;
   try {
-    const year = new Date().getFullYear();
-    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
-
-    let list = [];
-    for (const yr of [year, year + 1]) {
-      try {
-        const all = await fetchHolidays(yr);
-        const upcoming = all.filter(h => h.date >= todayStr);
-        if (upcoming.length) { list = upcoming.slice(0, 4); break; }
-      } catch (e) { /* try next year */ }
-    }
-    if (!list.length) throw new Error("no holidays");
-
-    const now = new Date(todayStr + "T00:00:00");
-    const items = list.map((h, i) => {
-      const d = new Date(h.date + "T00:00:00");
-      const days = Math.round((d - now) / 86400000);
-      const when = days === 0 ? "Today!" : days === 1 ? "Tomorrow" : `in ${days} days`;
-      const dateStr = d.toLocaleDateString("en-MY", { day: "numeric", month: "short" });
-      return `<li class="${i === 0 ? "next" : ""}"><span class="h-name">${esc(h.name)}</span>` +
-        `<span class="h-when">${dateStr} · ${when}</span></li>`;
-    }).join("");
-    body.innerHTML = `<ul class="hol-list">${items}</ul>` +
-      `<div class="fx-meta">Sabah scope · <a href="https://www.calendarglobe.com/" target="_blank" rel="noopener" style="color:#58a6ff">calendarglobe.com</a></div>`;
+    body.innerHTML = `<div class="w-status">Loading calendar…</div>`;
+    const sx = await ensureSX();
+    const events = await fetchMYEvents();
+    if (calInstance) { try { calInstance.destroy(); } catch (e) {} calInstance = null; }
+    body.innerHTML = `<div class="cal-wrap" id="cal-mount"></div>`;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    calInstance = sx.createCalendar({
+      views: [sx.createViewMonthGrid()],
+      events,
+      isDark: true,
+      selectedDate: Temporal.PlainDate.from(today)
+    });
+    calInstance.render(document.getElementById("cal-mount"));
   } catch (e) {
-    widgetError("hol-body", e, "hol");
+    widgetError("cal-body", e, "cal");
+  } finally {
+    calLoading = false;
   }
 }
-loaders.hol = loadHolidays;
+loaders.cal = loadCalendar;
 
 /* ================= Currency converter — MYR → all ================= */
 const FX_TARGETS = ["USD", "EUR", "GBP", "CNY", "JPY", "KRW", "CHF", "AUD", "CAD", "IDR"];
