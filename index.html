@@ -54,14 +54,14 @@
     gap: 1.25rem;
     flex-wrap: wrap;
     width: 100%;
-    max-width: 960px;
+    max-width: 1120px;
   }
 
   /* ---------- Hero card ---------- */
   .card {
     position: relative;
     width: 100%;
-    max-width: 430px;
+    max-width: 580px;
     flex-shrink: 0;
     background: rgba(10, 16, 26, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -170,7 +170,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
-    margin-top: 1.1rem;
   }
 
   .link-btn {
@@ -214,16 +213,18 @@
 
   /* ---------- Google search widget ---------- */
   .gsearch {
-    grid-column: 1 / -1;
     display: flex;
-    gap: 0.45rem;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 1.4rem;
   }
 
   .gsearch input {
     flex: 1;
     min-width: 0;
-    padding: 0.6rem 0.95rem;
-    font-size: 0.85rem;
+    padding: 0.8rem 1.15rem;
+    font-size: 1rem;
     font-family: inherit;
     color: #fff;
     background: rgba(255, 255, 255, 0.05);
@@ -244,8 +245,11 @@
 
   .gsearch button {
     flex-shrink: 0;
-    padding: 0.6rem 1.05rem;
-    font-size: 0.85rem;
+    padding: 0.8rem 1.4rem;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font-family: inherit;
     font-weight: 600;
     color: #fff;
@@ -274,7 +278,7 @@
   /* ---------- Widget dock (tabs at bottom of card) ---------- */
   .dock {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
     gap: 0.45rem;
     margin-top: 1.2rem;
@@ -695,6 +699,7 @@
   @media (max-width: 380px) {
     .clock { font-size: 2.4rem; }
     .card { padding: 2rem 1.4rem; }
+    .dock { flex-wrap: wrap; }
     .calc-btn { padding: 0.65rem 0; font-size: 1.05rem; }
     .t-display { font-size: 2.2rem; }
   }
@@ -724,6 +729,11 @@
       </span>
     </div>
 
+    <form class="gsearch" action="https://www.google.com/search" method="get" target="_blank">
+      <input type="search" name="q" placeholder="Search Google…" aria-label="Search Google" autocomplete="off" enterkeyhint="search" required>
+      <button type="submit" aria-label="Search Google">🔍 Search</button>
+    </form>
+
     <div class="links">
       <a class="link-btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
         <span class="emoji">💬</span> WhatsApp
@@ -731,10 +741,6 @@
       <a class="link-btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" rel="noopener">
         <span class="emoji">✉️</span> Gmail
       </a>
-      <form class="gsearch" action="https://www.google.com/search" method="get" target="_blank">
-        <input type="search" name="q" placeholder="Search Google…" aria-label="Search Google" autocomplete="off" enterkeyhint="search" required>
-        <button type="submit" aria-label="Search">🔍</button>
-      </form>
     </div>
 
     <div class="foot">Live clock &middot; Weather &amp; widgets via free public APIs</div>
