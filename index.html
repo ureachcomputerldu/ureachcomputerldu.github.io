@@ -639,39 +639,98 @@
   .aqi-list .a-sub { display: block; font-size: 0.72rem; color: #8b98a9; font-weight: 400; }
   .aqi-note { font-size: 0.72rem; color: #8b98a9; margin-top: 0.6rem; }
 
-  /* ---------- Calendar (Schedule-X, lazy-loaded) ---------- */
+  /* ---------- Calendar (custom month grid, MyCal data) ---------- */
   .cal-wrap {
     width: 100%;
-    height: 580px;
+    background: rgba(0, 0, 0, 0.22);
     border-radius: 12px;
-    overflow: hidden;
-    --sx-color-primary: #58a6ff;
-    --sx-color-on-primary: #0a101a;
-    --sx-color-primary-container: #1c2f4a;
-    --sx-color-on-primary-container: #bcd7ff;
-    --sx-color-secondary: #8b98a9;
-    --sx-color-on-secondary: #0a101a;
-    --sx-color-secondary-container: #1a2330;
-    --sx-color-on-secondary-container: #c9d4e0;
-    --sx-color-surface: #0d1520;
-    --sx-color-surface-dim: #0a101a;
-    --sx-color-surface-bright: #16202e;
-    --sx-color-on-surface: #e6edf3;
-    --sx-color-surface-container: #111a29;
-    --sx-color-surface-container-low: #0e1622;
-    --sx-color-surface-container-high: #182334;
-    --sx-color-background: #0d1520;
-    --sx-color-on-background: #e6edf3;
-    --sx-color-outline: #3a4a5f;
-    --sx-color-outline-variant: #26313f;
-    --sx-color-shadow: #000000;
-    --sx-color-surface-tint: #58a6ff;
+    padding: 0.8rem 0.9rem 0.7rem;
   }
-  .cal-wrap .sx__calendar {
-    background: transparent;
-    color: #e6edf3;
-    font-family: inherit;
+
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
   }
+
+  .cal-title { font-size: 0.95rem; font-weight: 700; color: #e6edf3; }
+
+  .cal-nav {
+    width: 30px;
+    height: 30px;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: #aeb9c6;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .cal-nav:hover { background: rgba(88, 166, 255, 0.15); color: #fff; }
+  .cal-nav:active { transform: scale(0.92); }
+  .cal-nav:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+
+  .cal-dow {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #6b7a8d;
+    text-align: center;
+    padding: 0.25rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: #c9d4e0;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.12s ease;
+    user-select: none;
+  }
+
+  .cal-day:hover { background: rgba(88, 166, 255, 0.14); }
+  .cal-day.out { color: #3d4c5e; }
+  .cal-day.out:hover { background: transparent; }
+
+  .cal-day.today { box-shadow: inset 0 0 0 1.5px #58a6ff; color: #fff; font-weight: 700; }
+  .cal-day.sel { background: rgba(88, 166, 255, 0.22); }
+
+  .cal-day .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f0883e;
+    margin-top: 2px;
+  }
+
+  .cal-detail {
+    margin-top: 0.6rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.78rem;
+    color: #8b98a9;
+    text-align: center;
+    min-height: 1.3em;
+    line-height: 1.35;
+  }
+
+  .cal-detail b { color: #79c0ff; font-weight: 600; }
 
   /* ---------- Forex converter ---------- */
   .fx-conv { display: flex; flex-direction: column; gap: 0.55rem; }
@@ -1076,6 +1135,14 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
+
+/* Autofocus the search bar on fine-pointer (desktop) devices only —
+   avoids popping the mobile keyboard while letting desktop users type immediately */
+(function () {
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+  const input = document.querySelector(".gsearch input");
+  if (input) input.focus({ preventScroll: true });
+})();
 
 /* ================= Weather (Open-Meteo, no API key) ================= */
 const LAT = 5.2767, LON = 118.3556;
@@ -1738,69 +1805,116 @@ async function loadAQI(force) {
 }
 loaders.aqi = loadAQI;
 
-/* ================= Calendar — Schedule-X (FOSS/MIT) + MyCal API ================= */
-let sxPromise = null;
-function ensureSX() {
-  if (sxPromise) return sxPromise;
-  sxPromise = (async () => {
-    await import("https://cdn.jsdelivr.net/npm/temporal-polyfill@0.2.5/global/+esm");
-    if (!document.getElementById("sx-theme")) {
-      const l = document.createElement("link");
-      l.id = "sx-theme";
-      l.rel = "stylesheet";
-      l.href = "https://cdn.jsdelivr.net/npm/@schedule-x/theme-default@4.9.2/dist/index.css";
-      document.head.appendChild(l);
-    }
-    return import("https://cdn.jsdelivr.net/npm/@schedule-x/calendar@4.9.2/+esm");
-  })();
-  sxPromise.catch(() => { sxPromise = null; }); // allow retry after CDN failure
-  return sxPromise;
-}
-
-async function fetchMYEvents() {
-  const yr = new Date().getFullYear();
-  const out = [];
-  for (const y of [yr, yr + 1]) {
-    const j = await fetchJSON(
-      `https://mycal-api.huijun00100101.workers.dev/v1/holidays?year=${y}&state=sabah`, 12000);
-    const arr = j && Array.isArray(j.data) ? j.data : [];
-    arr.forEach((h, i) => {
-      if (!h || !h.date || h.isPublicHoliday !== true) return;
-      const name = (h.name && h.name.en) || (h.name && h.name.ms) || "Holiday";
-      const start = Temporal.PlainDate.from(h.date);
-      out.push({ id: `${y}-${i}`, title: name, start, end: start.add({ days: 1 }) });
-    });
-  }
-  return out;
-}
-
-let calInstance = null;
+/* ================= Calendar — custom month grid + MyCal API ================= */
+let calData = null;    // { t, map: { "YYYY-MM-DD": "Holiday name" } }
+let calCursor = null;  // { y, m }
+let calSel = null;     // selected "YYYY-MM-DD"
 let calLoading = false;
+
 async function loadCalendar(force) {
   const body = $("cal-body");
-  if (calInstance && !force) return;
+  const fresh = calData && (Date.now() - calData.t < 30 * 60 * 1000);
+  if (fresh && !force) { renderCal(); return; }
   if (calLoading) return;
   calLoading = true;
   try {
     body.innerHTML = `<div class="w-status">Loading calendar…</div>`;
-    const sx = await ensureSX();
-    const events = await fetchMYEvents();
-    if (calInstance) { try { calInstance.destroy(); } catch (e) {} calInstance = null; }
-    body.innerHTML = `<div class="cal-wrap" id="cal-mount"></div>`;
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
-    calInstance = sx.createCalendar({
-      views: [sx.createViewMonthGrid()],
-      events,
-      isDark: true,
-      selectedDate: Temporal.PlainDate.from(today)
-    });
-    calInstance.render(document.getElementById("cal-mount"));
+    const yr = new Date().getFullYear();
+    const map = {};
+    for (const y of [yr, yr + 1]) {
+      const j = await fetchJSON(
+        `https://mycal-api.huijun00100101.workers.dev/v1/holidays?year=${y}&state=sabah`, 12000);
+      const arr = j && Array.isArray(j.data) ? j.data : [];
+      arr.forEach(h => {
+        if (!h || !h.date || h.isPublicHoliday !== true) return;
+        map[h.date] = (h.name && h.name.en) || (h.name && h.name.ms) || "Holiday";
+      });
+    }
+    calData = { t: Date.now(), map };
+    if (!calCursor) {
+      const n = new Date();
+      calCursor = { y: n.getFullYear(), m: n.getMonth() };
+    }
+    renderCal();
   } catch (e) {
     widgetError("cal-body", e, "cal");
   } finally {
     calLoading = false;
   }
 }
+
+function renderCal() {
+  const body = $("cal-body");
+  const { y, m } = calCursor;
+  const first = new Date(y, m, 1);
+  const startDow = (first.getDay() + 6) % 7; // Monday = 0
+  const daysIn = new Date(y, m + 1, 0).getDate();
+  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const monthName = first.toLocaleDateString("en-MY", { month: "long", year: "numeric" });
+
+  let cells = "";
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(d => {
+    cells += `<div class="cal-dow">${d}</div>`;
+  });
+  for (let i = 0; i < startDow; i++) cells += `<div class="cal-day out"></div>`;
+
+  for (let d = 1; d <= daysIn; d++) {
+    const p = n => String(n).padStart(2, "0");
+    const ds = `${y}-${p(m + 1)}-${p(d)}`;
+    const hol = calData.map[ds];
+    const cls = "cal-day" + (ds === todayStr ? " today" : "") + (ds === calSel ? " sel" : "");
+    cells += `<div class="${cls}" data-day="${ds}" title="${hol ? esc(hol) : ""}">${d}` +
+      (hol ? `<span class="dot"></span>` : "") + `</div>`;
+  }
+
+  const detail = calSel
+    ? calDetailText(calSel)
+    : "Orange dot = public holiday · tap a day";
+
+  body.innerHTML =
+    `<div class="cal-wrap">` +
+    `<div class="cal-head">` +
+    `<button class="cal-nav" data-nav="-1" aria-label="Previous month">‹</button>` +
+    `<span class="cal-title">${monthName}</span>` +
+    `<button class="cal-nav" data-nav="1" aria-label="Next month">›</button>` +
+    `</div>` +
+    `<div class="cal-grid">${cells}</div>` +
+    `<div class="cal-detail" id="cal-detail">${detail}</div>` +
+    `</div>`;
+}
+
+function calDetailText(ds) {
+  const name = calData.map[ds];
+  const pretty = new Date(ds + "T00:00:00").toLocaleDateString("en-MY",
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return name
+    ? `<b>${esc(name)}</b><br>${pretty} · Public holiday`
+    : `${pretty} · No public holiday`;
+}
+
+// one-time delegated click handling on the container (survives innerHTML re-renders)
+(function () {
+  const body = $("cal-body");
+  if (body.dataset.bound) return;
+  body.dataset.bound = "1";
+  body.addEventListener("click", (e) => {
+    const nav = e.target.closest(".cal-nav");
+    if (nav && calCursor) {
+      calCursor.m += parseInt(nav.dataset.nav, 10);
+      if (calCursor.m < 0) { calCursor.m = 11; calCursor.y--; }
+      if (calCursor.m > 11) { calCursor.m = 0; calCursor.y++; }
+      renderCal();
+      return;
+    }
+    const day = e.target.closest(".cal-day[data-day]");
+    if (day && calData) {
+      calSel = day.dataset.day;
+      renderCal();
+      const det = $("cal-detail");
+      if (det) det.innerHTML = calDetailText(calSel);
+    }
+  });
+})();
 loaders.cal = loadCalendar;
 
 /* ================= Currency converter — MYR → all ================= */
